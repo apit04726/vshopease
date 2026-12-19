@@ -489,6 +489,10 @@ const Wrapper = styled.div`
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 3.6rem;
     }
+
+    .footer-bottom {
+      padding-bottom: 10.4rem;
+    }
   }
 
   /* Mobile: 300px - 699px */
@@ -541,9 +545,13 @@ const Wrapper = styled.div`
       }
     }
 
-    .footer-bottom .bottom-inner {
-      flex-direction: column;
-      text-align: center;
+    .footer-bottom {
+      padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+
+      .bottom-inner {
+        flex-direction: column;
+        text-align: center;
+      }
     }
   }
 `;

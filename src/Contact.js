@@ -9,6 +9,7 @@ import {
   FiSend,
 } from "react-icons/fi";
 import { Button } from "./styles/Button";
+import InteractiveMap from "./components/InteractiveMap";
 
 const Contact = () => {
   useEffect(() => {
@@ -155,19 +156,8 @@ const Contact = () => {
           </div>
         </div>
 
-        {/* Map Card */}
-        <div className="map-card">
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d146607.74167667222!2d70.73889546937232!3d22.273625026463687!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3959c98ac71cdf0f%3A0x76dd15cfbe93ad3b!2sRajkot%2C%20Gujarat!5e1!3m2!1sen!2sin!4v1695996913204!5m2!1sen!2sin"
-            width="100%"
-            height="380"
-            style={{ border: 0, display: "block" }}
-            allowFullScreen=""
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            title="KV Shops Location Map"
-          />
-        </div>
+        {/* Map Card — native tile map (zero iframe shrink bug) */}
+        <InteractiveMap />
       </div>
     </Wrapper>
   );
@@ -335,15 +325,58 @@ const Wrapper = styled.section`
   }
 
   .map-card {
+    position: relative;
+    width: 100%;
+    height: 40rem;
     border-radius: 2.4rem;
     overflow: hidden;
     border: 1px solid #e2e8f0;
+    background: #f1f5f9;
     box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+  }
+
+  .map-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 100%;
+    min-height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .open-map-pill {
+    position: absolute;
+    right: 1.4rem;
+    bottom: 1.4rem;
+    z-index: 2;
+    padding: 0.75rem 1.4rem;
+    border-radius: 999px;
+    background: rgba(11, 31, 58, 0.92);
+    color: #ffffff;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(11, 31, 58, 0.28);
+    backdrop-filter: blur(8px);
+    transition: transform 0.2s ease, background 0.2s ease;
+
+    &:hover {
+      background: ${({ theme }) => theme.colors.primary};
+      transform: translateY(-2px);
+    }
   }
 
   @media (max-width: 1023px) {
     .contact-grid {
       grid-template-columns: 1fr;
+    }
+
+    .map-card {
+      height: 34rem;
+      border-radius: 2rem;
     }
   }
 
@@ -360,6 +393,18 @@ const Wrapper = styled.section`
 
     .contact-form .send-btn {
       width: 100%;
+    }
+
+    .map-card {
+      height: 28rem;
+      border-radius: 1.8rem;
+    }
+
+    .open-map-pill {
+      right: 1rem;
+      bottom: 1rem;
+      font-size: 1.15rem;
+      padding: 0.65rem 1.2rem;
     }
   }
 `;

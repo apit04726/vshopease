@@ -16,6 +16,7 @@ import ErrorPage from "./ErrorPage";
 import { GlobalStyle } from "./GlobalStyle";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import MobileBottomNav from "./components/MobileBottomNav";
 
 const theme = {
   colors: {
@@ -89,6 +90,7 @@ const App = () => {
             </Routes>
           </main>
           <Footer />
+          <MobileBottomNav />
         </div>
         <ToastContainer
           position="top-right"
