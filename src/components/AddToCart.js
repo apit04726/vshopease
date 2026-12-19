@@ -1,91 +1,72 @@
 import { useState } from "react";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import styled from "styled-components";
 import { FaCheck } from "react-icons/fa";
-import PropTypes from 'prop-types';
+import { FiShoppingCart } from "react-icons/fi";
+import PropTypes from "prop-types";
+import { useNavigate } from "react-router-dom";
 import CartAmountToggle from "./CartAmountToggle";
-import { NavLink } from "react-router-dom";
 import { Button } from "../styles/Button";
 import { useCartContext } from "../context/cart_context";
 
 const AddToCart = ({ product }) => {
   const { addToCart } = useCartContext();
-  const { id, colors, stock } = product;
-  const [color, setColor] = useState(colors[0]);
+  const navigate = useNavigate();
+  const { id, colors = [], stock = 1 } = product;
+  const [color, setColor] = useState(colors[0] || "#000000");
   const [amount, setAmount] = useState(1);
-  // Remove showWarning state, use toast instead
-  const [redirect, setRedirect] = useState(false);
-  // Removed unused countdown state
 
   const setDecrease = () => {
-    setAmount(prevAmount => Math.max(prevAmount - 1, 1));
+    setAmount((prev) => Math.max(prev - 1, 1));
   };
 
   const setIncrease = () => {
-    setAmount(prevAmount => Math.min(prevAmount + 1, stock));
+    setAmount((prev) => Math.min(prev + 1, stock));
   };
 
-  const isLoggedIn = () => {
-    return !!localStorage.getItem("token");
-  };
-
-  const handleAddToCart = (e) => {
-    if (!isLoggedIn()) {
-      e.preventDefault();
-      toast.warn("Please login to add items to cart!", { position: "top-right" });
-      setTimeout(() => setRedirect(true), 4000);
+  const handleAddToCart = () => {
+    if (!localStorage.getItem("token")) {
+      toast.warn("Please login to add items to your cart!");
+      setTimeout(() => navigate("/login"), 1200);
       return;
     }
     addToCart(id, color, amount, product);
+    toast.success("Added to your cart!");
+    navigate("/cart");
   };
-
-  if (redirect) {
-    window.location.href = "/login";
-    return null;
-  }
 
   return (
     <Wrapper>
-      <div className="colors">
-        <p>
-          Color:
+      <div className="option-row">
+        <span className="opt-label">Select Color</span>
+        <div className="swatches">
           {colors.map((curColor, index) => (
             <button
               key={index}
+              type="button"
+              aria-label={`Select color ${curColor}`}
               style={{ backgroundColor: curColor }}
-              className={color === curColor ? "btnStyle active" : "btnStyle"}
+              className={color === curColor ? "swatch active" : "swatch"}
               onClick={() => setColor(curColor)}
             >
-              {color === curColor ? <FaCheck className="checkStyle" /> : null}
+              {color === curColor && <FaCheck className="check-icon" />}
             </button>
           ))}
-        </p>
+        </div>
       </div>
 
-      {/* Add to cart */}
-      <CartAmountToggle
-        amount={amount}
-        setDecrease={setDecrease}
-        setIncrease={setIncrease}
-      />
-      {/* Toast notifications will show here */}
-      <ToastContainer
-        position="top-right"
-        toastStyle={{ fontSize: '16px', borderRadius: '8px', minWidth: '280px' }}
-        bodyStyle={{ fontSize: '16px' }}
-        autoClose={3000}
-        hideProgressBar={false}
-        newestOnTop={true}
-        closeOnClick
-        rtl={false}
-        pauseOnFocusLoss
-        draggable
-        pauseOnHover
-      />
-      <NavLink to="/cart" onClick={handleAddToCart}>
-        <Button className="btn" id="addToCart">ADD TO CART</Button>
-      </NavLink>
+      <div className="action-row">
+        <CartAmountToggle
+          amount={amount}
+          setDecrease={setDecrease}
+          setIncrease={setIncrease}
+        />
+
+        <Button type="button" className="add-btn" onClick={handleAddToCart}>
+          <FiShoppingCart />
+          Add to Cart
+        </Button>
+      </div>
     </Wrapper>
   );
 };
@@ -94,58 +75,84 @@ AddToCart.propTypes = {
   product: PropTypes.shape({
     id: PropTypes.string.isRequired,
     colors: PropTypes.arrayOf(PropTypes.string).isRequired,
-    stock: PropTypes.number.isRequired
-  }).isRequired
+    stock: PropTypes.number.isRequired,
+  }).isRequired,
 };
 
-const Wrapper = styled.section`
-  .colors p {
+const Wrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+
+  .option-row {
     display: flex;
-    justify-content: flex-start;
-    align-items: center;
+    flex-direction: column;
+    gap: 1rem;
   }
-  .btnStyle {
-    width: 2rem;
-    height: 2rem;
-    background-color: #000;
+
+  .opt-label {
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: ${({ theme }) => theme.colors.navy};
+  }
+
+  .swatches {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .swatch {
+    width: 3.2rem;
+    height: 3.2rem;
     border-radius: 50%;
-    margin-left: 1rem;
-    border: none;  
-    outline: none;
-    opacity: 0.5;
+    border: 2px solid #e2e8f0;
+    display: grid;
+    place-items: center;
     cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 
     &:hover {
-      opacity: 1;
+      transform: scale(1.08);
+    }
+
+    &.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 3px ${({ theme }) => theme.colors.primary};
+    }
+
+    .check-icon {
+      font-size: 1.2rem;
+      color: #fff;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
     }
   }
-  .active {
-    opacity: 1;
-  }
 
-  .checkStyle {
-    font-size: 1rem;
-    color: #fff;
-  }
-
-  /* we can use it as a global one too  */
-  .amount-toggle {
-    margin-top: 3rem;
-    margin-bottom: 1rem;
+  .action-row {
     display: flex;
-    justify-content: space-around;
     align-items: center;
-    font-size: 1.4rem;
+    gap: 1.6rem;
+    flex-wrap: wrap;
+  }
 
-    button {
-      border: none;
-      background-color: #fff;
-      cursor: pointer;
+  .add-btn {
+    flex: 1;
+    min-width: 18rem;
+    min-height: 5.2rem;
+    font-size: 1.55rem;
+  }
+
+  @media (max-width: 699px) {
+    .action-row {
+      flex-direction: column;
+      align-items: stretch;
     }
 
-    .amount-style {
-      font-size: 2.4rem;
-      color: ${({ theme }) => theme.colors.btn};
+    .add-btn {
+      width: 100%;
     }
   }
 `;

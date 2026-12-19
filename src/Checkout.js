@@ -1,59 +1,29 @@
-import React from 'react';
+import React, { useEffect } from "react";
+import styled from "styled-components";
+import { NavLink } from "react-router-dom";
+import {
+  FaLock,
+  FaShoppingBag,
+  FaTruck,
+  FaCheckCircle,
+  FaShieldAlt,
+  FaCreditCard,
+  FaUniversity,
+  FaMobileAlt,
+} from "react-icons/fa";
+import { FiArrowLeft } from "react-icons/fi";
 import { useCartContext } from "./context/cart_context";
 import FormatPrice from "./Helpers/FormatPrice";
 import { Button } from "./styles/Button";
-import styled from "styled-components";
-import { FaLock, FaShoppingBag, FaTruck, FaCheckCircle } from "react-icons/fa";
 
 const Checkout = () => {
   const { cart, total_price, shipping_fee } = useCartContext();
-
-  // Calculate total
   const orderTotal = total_price + shipping_fee;
 
-  // Razorpay payment handler
-  const handlePayment = async () => {
-    const res = await loadRazorpayScript();
-    if (!res || !window.Razorpay) {
-      alert("Razorpay SDK failed to load. Are you online?");
-      return;
-    }
-    // IMPORTANT: Replace with your Razorpay TEST key from https://dashboard.razorpay.com/app/keys
-    const razorpayKey = "YOUR_RAZORPAY_KEY_ID";
-    if (!razorpayKey || razorpayKey === "YOUR_RAZORPAY_KEY_ID") {
-      alert("Please set your Razorpay key in Checkout.js");
-      return;
-    }
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
-    const options = {
-      key: razorpayKey,
-      amount: orderTotal * 100, // Amount in paise
-      currency: "INR",
-      name: "VShopEase",
-      description: "Order Payment",
-      handler: function (response) {
-        alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
-        // You can add order success logic here
-      },
-      prefill: {
-        name: "",
-        email: "",
-        contact: "",
-      },
-      theme: {
-        color: "#3399cc",
-      },
-      modal: {
-        ondismiss: function () {
-          alert("Oops! Something went wrong. Payment Failed");
-        }
-      }
-    };
-    const rzp = new window.Razorpay(options);
-    rzp.open();
-  };
-
-  // Load Razorpay script
   function loadRazorpayScript() {
     return new Promise((resolve) => {
       if (window.Razorpay) {
@@ -62,741 +32,584 @@ const Checkout = () => {
       }
       const script = document.createElement("script");
       script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.onload = () => {
-        resolve(true);
-      };
-      script.onerror = () => {
-        resolve(false);
-      };
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
       document.body.appendChild(script);
     });
   }
 
+  const handlePayment = async () => {
+    const res = await loadRazorpayScript();
+    if (!res || !window.Razorpay) {
+      alert("Razorpay SDK failed to load. Are you online?");
+      return;
+    }
+    const razorpayKey = "YOUR_RAZORPAY_KEY_ID";
+    if (!razorpayKey || razorpayKey === "YOUR_RAZORPAY_KEY_ID") {
+      alert("Please set your Razorpay key in Checkout.js");
+      return;
+    }
+
+    const options = {
+      key: razorpayKey,
+      amount: orderTotal * 100,
+      currency: "INR",
+      name: "KV Shops",
+      description: "Order Payment",
+      handler: function (response) {
+        alert("Payment Successful! Payment ID: " + response.razorpay_payment_id);
+      },
+      prefill: { name: "", email: "", contact: "" },
+      theme: { color: "#0284C7" },
+      modal: {
+        ondismiss: function () {
+          alert("Oops! Something went wrong. Payment Failed");
+        },
+      },
+    };
+    const rzp = new window.Razorpay(options);
+    rzp.open();
+  };
+
   return (
-    <CheckoutWrapper>
+    <Wrapper>
       <div className="container">
-        <div className="header-section">
-          <div className="header-content">
-            <h1 className="main-title">Secure Checkout</h1>
-            <p className="subtitle">Complete your purchase with confidence</p>
+        <div className="top-bar">
+          <div>
+            <NavLink to="/cart" className="back-link">
+              <FiArrowLeft /> Back to Cart
+            </NavLink>
+            <h1>Secure Checkout</h1>
+            <p className="subtitle">
+              Complete your purchase safely with encrypted payment protection.
+            </p>
           </div>
-          <div className="security-badge">
-            <FaLock className="lock-icon" />
-            <span>SSL Secured Payment</span>
+          <div className="ssl-badge">
+            <FaShieldAlt />
+            <span>256-bit SSL Secured</span>
           </div>
         </div>
 
-        <div className="content-grid">
-          {/* Left Column - Order Summary */}
-          <div className="order-section">
-            <div className="section-header">
-              <FaShoppingBag className="section-icon" />
+        <div className="checkout-grid">
+          {/* Order Summary */}
+          <div className="panel">
+            <div className="panel-head">
+              <span className="ph-icon sky">
+                <FaShoppingBag />
+              </span>
               <h2>Order Summary</h2>
             </div>
 
-            <div className="cart-items-container">
-              {cart.map((item) => (
-                <div key={item.id} className="cart-item">
-                  <div className="item-info">
-                    <div className="item-name">{item.name}</div>
-                    <div className="item-details">
-                      <span className="item-quantity">{item.amount} × </span>
-                      <span className="item-unit-price"><FormatPrice price={item.price} /></span>
+            <div className="items-scroll">
+              {cart.length === 0 ? (
+                <p className="empty-note">Your cart is currently empty.</p>
+              ) : (
+                cart.map((item) => (
+                  <div key={item.id} className="order-row">
+                    <div className="item-left">
+                      {item.image && (
+                        <div className="mini-thumb">
+                          <img src={item.image} alt={item.name} />
+                        </div>
+                      )}
+                      <div>
+                        <p className="item-name">{item.name}</p>
+                        <p className="item-meta">
+                          Qty: {item.amount} × <FormatPrice price={item.price} />
+                        </p>
+                      </div>
                     </div>
+                    <strong className="item-price">
+                      <FormatPrice price={item.price * item.amount} />
+                    </strong>
                   </div>
-                  <div className="item-total">
-                    <FormatPrice price={item.price * item.amount} />
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
 
-            <div className="pricing-breakdown">
-              <div className="price-row">
+            <div className="breakdown">
+              <div className="b-row">
                 <span>Subtotal</span>
-                <span><FormatPrice price={total_price} /></span>
+                <span>
+                  <FormatPrice price={total_price} />
+                </span>
               </div>
-              <div className="price-row">
+              <div className="b-row">
                 <span>Shipping Fee</span>
-                <span><FormatPrice price={shipping_fee} /></span>
+                <span>
+                  <FormatPrice price={shipping_fee} />
+                </span>
               </div>
-              <div className="divider"></div>
-              <div className="price-row total">
+              <div className="b-divider" />
+              <div className="b-row total">
                 <span>Order Total</span>
-                <span className="total-amount"><FormatPrice price={orderTotal} /></span>
+                <span className="amount">
+                  <FormatPrice price={orderTotal} />
+                </span>
               </div>
             </div>
 
-            <div className="shipping-info">
-              <FaTruck className="truck-icon" />
+            <div className="delivery-box">
+              <FaTruck className="truck" />
               <div>
-                <div className="shipping-title">Free Shipping</div>
-                <div className="shipping-desc">Estimated delivery: 3-5 business days</div>
+                <strong>Fast Doorstep Shipping</strong>
+                <span>Estimated delivery: 3–5 business days</span>
               </div>
             </div>
           </div>
 
-          {/* Right Column - Payment */}
-          <div className="payment-section">
-            <div className="section-header">
-              <FaLock className="section-icon" />
+          {/* Payment Card */}
+          <div className="panel">
+            <div className="panel-head">
+              <span className="ph-icon emerald">
+                <FaLock />
+              </span>
               <h2>Payment Details</h2>
             </div>
 
-            <div className="payment-card">
-              <div className="payment-amount">
-                <div className="amount-label">Total Amount</div>
-                <div className="amount-value"><FormatPrice price={orderTotal} /></div>
+            <div className="pay-hero">
+              <span className="pay-label">Total Payable Amount</span>
+              <div className="pay-value">
+                <FormatPrice price={orderTotal} />
               </div>
 
-              <div className="payment-features">
-                <div className="feature">
-                  <FaCheckCircle className="feature-icon" />
-                  <span>Secure 256-bit SSL Encryption</span>
+              <div className="pay-features">
+                <div>
+                  <FaCheckCircle />
+                  <span>256-bit SSL Bank-grade Encryption</span>
                 </div>
-                <div className="feature">
-                  <FaCheckCircle className="feature-icon" />
-                  <span>No Extra Transaction Fees</span>
+                <div>
+                  <FaCheckCircle />
+                  <span>Zero Hidden Convenience Fees</span>
                 </div>
-                <div className="feature">
-                  <FaCheckCircle className="feature-icon" />
-                  <span>Instant Payment Confirmation</span>
+                <div>
+                  <FaCheckCircle />
+                  <span>Instant Order Confirmation</span>
                 </div>
               </div>
 
               <Button
-                className="payment-button"
+                type="button"
+                $variant="dark"
+                className="pay-btn"
                 onClick={handlePayment}
-                fullWidth
               >
-                <FaLock className="button-icon" />
-                Pay Securely with Razorpay
+                <FaLock /> Pay Securely with Razorpay
               </Button>
 
-              <p className="secure-note">
-                Your payment is fully encrypted. Card details are never stored.</p>
+              <p className="pay-note">
+                Card details are encrypted and never stored on our servers.
+              </p>
+            </div>
 
-              <div className="payment-methods">
-                <div className="methods-label">Accepted Payment Methods:</div>
-                <div className="method-icons">
-                  <span className="method-icon">💳</span>
-                  <span className="method-icon">🏦</span>
-                  <span className="method-icon">📱</span>
-                  <span className="method-icon">🔗</span>
-                </div>
+            <div className="methods-box">
+              <span className="m-label">Accepted Payment Methods</span>
+              <div className="m-icons">
+                <span>
+                  <FaCreditCard /> Cards
+                </span>
+                <span>
+                  <FaUniversity /> Net Banking
+                </span>
+                <span>
+                  <FaMobileAlt /> UPI / Wallets
+                </span>
               </div>
             </div>
 
-            <div className="support-info">
-              <div className="support-title">Need Help?</div>
-              <div className="support-desc">
-                Contact our support team at support@vshopease.com or call +91 9876543210
-              </div>
+            <div className="support-box">
+              <strong>Need Help With Your Order?</strong>
+              <p>
+                Reach us at <span>support@kvshops.com</span> or call{" "}
+                <span>+91 9876543210</span>
+              </p>
             </div>
           </div>
         </div>
       </div>
-    </CheckoutWrapper>
+    </Wrapper>
   );
 };
 
-const CheckoutWrapper = styled.section`
-  min-height: 100vh;
-  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
-  padding: 2rem 0;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+const Wrapper = styled.section`
+  padding: 4.8rem 0 2rem;
 
-  .container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 1.5rem;
-  }
-
-  /* Header Section */
-  .header-section {
+  .top-bar {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-bottom: 3rem;
+    align-items: flex-end;
+    gap: 2rem;
     flex-wrap: wrap;
-    gap: 1rem;
-  }
+    margin-bottom: 3.2rem;
 
-  .header-content {
-    flex: 1;
-  }
-
-  .main-title {
-    font-size: 2.8rem;
-    font-weight: 700;
-    color: #2d3748;
-    margin-bottom: 0.5rem;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .subtitle {
-    font-size: 1.4rem;
-    color: #718096;
-    font-weight: 400;
-  }
-
-  .security-badge {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    background: white;
-    padding: 0.75rem 1.5rem;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(50, 50, 93, 0.11), 0 1px 3px rgba(0, 0, 0, 0.08);
-    font-weight: 600;
-    color: #38a169;
-    font-size: 14px;
-  }
-
-  .lock-icon {
-    font-size: 1.4rem;
-  }
-
-  /* Content Grid */
-  .content-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2.5rem;
-    margin-bottom: 3rem;
-  }
-
-  /* Common Section Styles */
-  .section-header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    margin-bottom: 2rem;
-  }
-
-  .section-header h2 {
-    font-size: 22px;
-    font-weight: 600;
-    color: #2d3748;
-    margin: 0;
-  }
-
-  .section-icon {
-    font-size: 19px;
-    color: #667eea;
-  }
-
-  /* Order Section */
-  .order-section {
-    background: white;
-    border-radius: 1rem;
-    padding: 2rem;
-    box-shadow: 0 10px 30px rgba(50, 50, 93, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-  }
-
-  .cart-items-container {
-    max-height: 400px;
-    overflow-y: auto;
-    margin-bottom: 2rem;
-    padding-right: 0.5rem;
-  }
-
-  .cart-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem;
-    border-bottom: 1px solid #e2e8f0;
-    transition: all 0.2s ease;
-    font-size: 1.1rem;
-
-    &:hover {
-      background: #f7fafc;
-      border-radius: 0.5rem;
-    }
-  }
-
-  .item-info {
-    flex: 1;
-  }
-
-  .item-name {
-    font-weight: 600;
-    color: #2d3748;
-    margin-bottom: 0.25rem;
-    font-size: 13px;
-  }
-
-  .item-details {
-    font-size: 13px;
-    color: #718096;
-  }
-
-  .item-unit-price {
-    font-weight: 500;
-  }
-
-  .item-total {
-    font-weight: 700;
-    color: #2d3748;
-    font-size: 1.3rem;
-  }
-
-  /* Pricing Breakdown */
-  .pricing-breakdown {
-    background: #f8fafc;
-    border-radius: 0.75rem;
-    padding: 1.5rem;
-    margin: 2rem 0;
-  }
-
-  .price-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1rem;
-    font-size: 16px;
-    color: #4a5568;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  .price-row.total {
-    font-size: 16px;
-    font-weight: 700;
-    color: #2d3748;
-    margin-top: 1rem;
-    padding-top: 1rem;
-    border-top: 2px solid #e2e8f0;
-  }
-
-  .total-amount {
-    font-size: 1.6rem;
-    color: #667eea;
-  }
-
-  .divider {
-    height: 1px;
-    background: #e2e8f0;
-    margin: 1rem 0;
-  }
-
-  /* Shipping Info */
-  .shipping-info {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%);
-    padding: 1.25rem;
-    border-radius: 0.75rem;
-    border: 1px solid #c6f6d5;
-    font-size: 1.1rem;
-  }
-
-  .truck-icon {
-    font-size: 1.8rem;
-    color: #38a169;
-  }
-
-  .shipping-title {
-    font-weight: 600;
-    color: #276749;
-    margin-bottom: 0.25rem;
-    font-size: 16px;
-  }
-
-  .shipping-desc {
-    font-size: 13px;
-    color: #38a169;
-  }
-
-  /* Payment Section */
-  .payment-section {
-    background: white;
-    border-radius: 1rem;
-    padding: 2rem;
-    box-shadow: 0 10px 30px rgba(50, 50, 93, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
-  }
-
-  .payment-card {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 1rem;
-    padding: 2rem;
-    color: white;
-    margin-bottom: 2rem;
-  }
-
-  .payment-amount {
-    text-align: center;
-    margin-bottom: 2rem;
-  }
-
-  .amount-label {
-    font-size: 16px;
-    opacity: 0.9;
-    margin-bottom: 0.5rem;
-  }
-
-  .amount-value {
-    font-size: 3.2rem;
-    font-weight: 700;
-  }
-
-  .payment-features {
-    margin-bottom: 2rem;
-  }
-
-  .feature {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-    font-size: 13px;
-    opacity: 0.95;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-
-  .feature-icon {
-    color: #68d391;
-    font-size: 13px;
-  }
-
-  .payment-button {
-    background: white !important;
-    color: #667eea !important;
-    border: none;
-    padding: 1.25rem !important;
-    font-size: 1.3rem !important;
-    font-weight: 600 !important;
-    border-radius: 0.75rem !important;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2) !important;
-    transition: all 0.3s ease !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-
-    &:hover {
-      transform: translateY(-2px) !important;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25) !important;
-      background: #f7fafc !important;
-    }
-  }
-
-  .button-icon {
-    font-size: 1.4rem;
-  }
-
-  .secure-note {
-    text-align: center;
-    font-size: 15px;
-    opacity: 0.9;
-    margin: 1.5rem 0;
-    line-height: 1.5;
-  }
-
-  .payment-methods {
-    text-align: center;
-    margin-top: 1.5rem;
-  }
-
-  .methods-label {
-    font-size: 14px;
-    opacity: 0.9;
-    margin-bottom: 0.75rem;
-  }
-
-  .method-icons {
-    display: flex;
-    justify-content: center;
-    gap: 1rem;
-  }
-
-  .method-icon {
-    font-size: 2rem;
-    opacity: 0.9;
-    transition: opacity 0.2s ease;
-
-    &:hover {
-      opacity: 1;
-    }
-  }
-
-  /* Support Info */
-  .support-info {
-    background: #f7fafc;
-    border-radius: 0.75rem;
-    padding: 1.5rem;
-    text-align: center;
-    border: 1px solid #e2e8f0;
-  }
-
-  .support-title {
-    font-weight: 600;
-    color: #2d3748;
-    margin-bottom: 0.5rem;
-    font-size: 14px;
-  }
-
-  .support-desc {
-    font-size: 13px;
-    color: #718096;
-    line-height: 1.5;
-  }
-
-  /* Responsive Design - Desktop */
-  @media (min-width: 1025px) {
-    .container {
-      max-width: 1200px;
-    }
-    
-    .main-title {
-      font-size: 2.8rem;
-    }
-    
-    .subtitle {
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
       font-size: 1.4rem;
+      font-weight: 600;
+      color: ${({ theme }) => theme.colors.primary};
+      margin-bottom: 0.8rem;
     }
-    
-    .cart-item {
-      font-size: 1.1rem;
-    }
-  }
 
-  /* Responsive Design - Tablet */
-  @media (max-width: 1024px) and (min-width: 769px) {
-    .container {
-      max-width: 900px;
+    h1 {
+      font-size: clamp(2.8rem, 3.8vw, 4rem);
+      color: ${({ theme }) => theme.colors.navy};
+      margin-bottom: 0.6rem;
     }
-    
-    .content-grid {
-      gap: 2rem;
-    }
-    
-    .main-title {
-      font-size: 2.5rem;
-    }
-    
+
     .subtitle {
-      font-size: 1.3rem;
-    }
-    
-    .section-header h2 {
-      font-size: 1.6rem;
-    }
-    
-    .cart-item {
-      font-size: 1.05rem;
-    }
-    
-    .price-row {
-      font-size: 1.1rem;
-    }
-    
-    .amount-value {
-      font-size: 2.8rem;
-    }
-    
-    .payment-button {
-      font-size: 1.2rem !important;
-    }
-  }
-
-  /* Responsive Design - Mobile */
-  @media (max-width: 768px) {
-    .content-grid {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    .header-section {
-      flex-direction: column;
-      text-align: center;
-      gap: 1.5rem;
-    }
-
-    .main-title {
-      font-size: 2.2rem;
-    }
-    
-    .subtitle {
-      font-size: 1.2rem;
-    }
-
-    .cart-items-container {
-      max-height: 300px;
-    }
-
-    .payment-card {
-      padding: 1.5rem;
-    }
-
-    .amount-value {
-      font-size: 2.5rem;
-    }
-    
-    .section-header h2 {
       font-size: 1.5rem;
-    }
-    
-    .cart-item {
-      font-size: 1rem;
-    }
-    
-    .price-row {
-      font-size: 1.1rem;
-    }
-    
-    .payment-button {
-      font-size: 1.1rem !important;
-    }
-    
-    .feature {
-      font-size: 1rem;
+      color: ${({ theme }) => theme.colors.muted};
+      margin: 0;
     }
   }
 
-  /* Responsive Design - Small Mobile */
-  @media (max-width: 480px) {
-    .container {
-      padding: 0 1rem;
+  .ssl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem 1.8rem;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    font-size: 1.35rem;
+    font-weight: 700;
+  }
+
+  .checkout-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 2.8rem;
+    align-items: start;
+  }
+
+  .panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2.4rem;
+    padding: 3rem;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 2.2rem;
+
+    h2 {
+      font-size: 2.1rem;
+      color: ${({ theme }) => theme.colors.navy};
     }
 
-    .order-section,
-    .payment-section {
-      padding: 1.5rem;
+    .ph-icon {
+      width: 4.2rem;
+      height: 4.2rem;
+      border-radius: 1.2rem;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+
+      &.sky {
+        background: #e0f2fe;
+        color: #0284c7;
+      }
+
+      &.emerald {
+        background: #ecfdf5;
+        color: #059669;
+      }
+    }
+  }
+
+  .items-scroll {
+    max-height: 36rem;
+    overflow-y: auto;
+    padding-right: 0.4rem;
+    margin-bottom: 2rem;
+  }
+
+  .empty-note {
+    color: ${({ theme }) => theme.colors.muted};
+    text-align: center;
+    padding: 2rem 0;
+  }
+
+  .order-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.4rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid #f1f5f9;
+
+    &:last-child {
+      border-bottom: none;
     }
 
-    .main-title {
-      font-size: 2.9rem;
-    }
-    
-    .subtitle {
-      font-size: 12px;
-    }
-
-    .section-header h2 {
-      font-size: 16px;
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      min-width: 0;
     }
 
-    .payment-button {
-      padding: 1rem !important;
-      font-size: 1rem !important;
+    .mini-thumb {
+      width: 5.4rem;
+      height: 5.4rem;
+      border-radius: 1rem;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
     }
 
-    .amount-value {
-      font-size: 2.2rem;
-    }
-    
-    .amount-label {
-      font-size: 12px;
+    .item-name {
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: ${({ theme }) => theme.colors.navy};
+      margin: 0 0 0.25rem;
     }
 
-    .cart-item {
+    .item-meta {
+      font-size: 1.28rem;
+      color: ${({ theme }) => theme.colors.muted};
+      margin: 0;
+    }
+
+    .item-price {
+      font-family: ${({ theme }) => theme.fonts.heading};
+      font-size: 1.55rem;
+      color: ${({ theme }) => theme.colors.navy};
+      white-space: nowrap;
+    }
+  }
+
+  .breakdown {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.6rem;
+    padding: 2rem;
+    margin-bottom: 2rem;
+
+    .b-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.5rem;
+      color: ${({ theme }) => theme.colors.text};
+      margin-bottom: 1rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      &.total {
+        font-family: ${({ theme }) => theme.fonts.heading};
+        font-size: 1.7rem;
+        font-weight: 700;
+        color: ${({ theme }) => theme.colors.navy};
+
+        .amount {
+          font-size: 2.3rem;
+          color: ${({ theme }) => theme.colors.primary};
+        }
+      }
+    }
+
+    .b-divider {
+      height: 1px;
+      background: #e2e8f0;
+      margin: 1.2rem 0;
+    }
+  }
+
+  .delivery-box {
+    display: flex;
+    align-items: center;
+    gap: 1.4rem;
+    padding: 1.6rem;
+    border-radius: 1.4rem;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+
+    .truck {
+      font-size: 2.4rem;
+      color: #059669;
+      flex-shrink: 0;
+    }
+
+    strong {
+      display: block;
+      font-size: 1.45rem;
+      color: #065f46;
+    }
+
+    span {
+      font-size: 1.3rem;
+      color: #047857;
+    }
+  }
+
+  .pay-hero {
+    background: ${({ theme }) => theme.colors.gradientNavy};
+    border-radius: 2rem;
+    padding: 2.8rem;
+    color: #fff;
+    margin-bottom: 2rem;
+
+    .pay-label {
+      display: block;
+      text-align: center;
+      font-size: 1.35rem;
+      color: #cbd5e1;
+      margin-bottom: 0.6rem;
+    }
+
+    .pay-value {
+      text-align: center;
+      font-family: ${({ theme }) => theme.fonts.heading};
+      font-size: clamp(3rem, 3.6vw, 4rem);
+      font-weight: 800;
+      margin-bottom: 2.4rem;
+    }
+
+    .pay-features {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2.4rem;
+
+      div {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        font-size: 1.4rem;
+        color: #e2e8f0;
+
+        svg {
+          color: #34d399;
+          flex-shrink: 0;
+        }
+      }
+    }
+
+    .pay-btn {
+      width: 100%;
+      background: ${({ theme }) => theme.colors.gradient};
+      color: #fff;
+      min-height: 5.2rem;
+      font-size: 1.55rem;
+    }
+
+    .pay-note {
+      margin: 1.4rem 0 0;
+      text-align: center;
+      font-size: 1.25rem;
+      color: #94a3b8;
+    }
+  }
+
+  .methods-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.4rem;
+    padding: 1.6rem;
+    text-align: center;
+    margin-bottom: 1.6rem;
+
+    .m-label {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: ${({ theme }) => theme.colors.muted};
+      margin-bottom: 1rem;
+    }
+
+    .m-icons {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+
+      span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.6rem 1.2rem;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: ${({ theme }) => theme.colors.navy};
+
+        svg {
+          color: ${({ theme }) => theme.colors.primary};
+        }
+      }
+    }
+  }
+
+  .support-box {
+    text-align: center;
+    padding: 1.6rem;
+    border-radius: 1.4rem;
+    border: 1px dashed #cbd5e1;
+
+    strong {
+      display: block;
+      font-size: 1.45rem;
+      color: ${({ theme }) => theme.colors.navy};
+      margin-bottom: 0.4rem;
+    }
+
+    p {
+      margin: 0;
+      font-size: 1.32rem;
+      color: ${({ theme }) => theme.colors.muted};
+
+      span {
+        color: ${({ theme }) => theme.colors.primary};
+        font-weight: 600;
+      }
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .checkout-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 699px) {
+    padding: 3.2rem 0 1rem;
+
+    .panel,
+    .pay-hero {
+      padding: 2rem;
+      border-radius: 1.8rem;
+    }
+
+    .order-row {
       flex-direction: column;
       align-items: flex-start;
-      gap: 0.5rem;
-      font-size: 1rem;
-    }
 
-    .item-total {
-      align-self: flex-end;
-      font-size: 13px;
+      .item-price {
+        align-self: flex-end;
+      }
     }
-
-    .security-badge {
-      width: 58%;
-      justify-content: center;
-      font-size: 11px;
-    }
-    
-    .price-row {
-      font-size: 15px;
-    }
-    
-    .price-row.total {
-      font-size: 15px;
-    }
-    
-    .total-amount {
-      font-size: 15px;
-    }
-    
-    .feature {
-      font-size: 11px;
-    }
-    
-    .support-title {
-      font-size: 14px;
-    }
-    
-    .support-desc {
-      font-size: 11px;
-    }
-    
-    .secure-note {
-      font-size: 11px;
-    }
-    
-    .methods-label {
-      font-size: 11px;
-    }
-    
-    .method-icon {
-      font-size: 1.8rem;
-    }
-  }
-
-  /* Extra Small Mobile */
-  @media (max-width: 360px) {
-    .main-title {
-      font-size: 1.7rem;
-    }
-    
-    .subtitle {
-      font-size: 1rem;
-    }
-    
-    .section-header h2 {
-      font-size: 14px;
-    }
-    
-    .cart-item {
-      font-size: 11px;
-    }
-    
-    .payment-button {
-      font-size: 0.95rem !important;
-    }
-    
-    .amount-value {
-      font-size: 1.9rem;
-    }
-  }
-
-  /* Scrollbar Styling */
-  .cart-items-container::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .cart-items-container::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 3px;
-  }
-
-  .cart-items-container::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
-    border-radius: 3px;
-  }
-
-  .cart-items-container::-webkit-scrollbar-thumb:hover {
-    background: #a1a1a1;
   }
 `;
 

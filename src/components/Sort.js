@@ -1,113 +1,189 @@
 import React from "react";
 import styled from "styled-components";
 import { BsFillGridFill, BsList } from "react-icons/bs";
+import { FiSliders } from "react-icons/fi";
 import { useFilterContext } from "../context/filter_context";
 
-const Sort = () => {
-  const { totalProducts, grid_view, setGridView, setListView, sorting } =
-    useFilterContext();
+const Sort = ({ onOpenFilters }) => {
+  const {
+    totalProducts,
+    grid_view,
+    setGridView,
+    setListView,
+    sorting,
+    sorting_value,
+  } = useFilterContext();
+
   return (
-    <Wrapper className="sort-section">
-      {/* 1st column  */}
-      <div className="sorting-list--grid">
-        <button
-          className={grid_view ? "active sort-btn" : "sort-btn"}
-          onClick={setGridView}>
-          < BsFillGridFill className="icon" />
-        </button>
+    <Wrapper>
+      <div className="left-controls">
+        <div className="view-toggle" role="group" aria-label="View mode">
+          <button
+            type="button"
+            className={grid_view ? "active toggle-btn" : "toggle-btn"}
+            onClick={setGridView}
+            aria-label="Grid view"
+          >
+            <BsFillGridFill />
+          </button>
+          <button
+            type="button"
+            className={!grid_view ? "active toggle-btn" : "toggle-btn"}
+            onClick={setListView}
+            aria-label="List view"
+          >
+            <BsList />
+          </button>
+        </div>
 
-        <button
-          className={!grid_view ? "active sort-btn" : " sort-btn"}
-          onClick={setListView}>
-          <BsList className="icon" />
-        </button>
-
+        <p className="count-label">
+          <strong>{totalProducts || 0}</strong> Product
+          {totalProducts !== 1 ? "s" : ""} Available
+        </p>
       </div>
-      {/* 2nd column  */}
-      <div className="product-data">
-        <p>{`${totalProducts || 0} Product${totalProducts !== 1 ? 's' : ''} Available`}</p>
-      </div>
 
-      {/* 3rd column  */}
-      <div className="sort-selection">
-        <form action="#">
-          <label htmlFor="sort"></label>
-          <select
-            name="sort"
-            id="sort"
-            className="sort-selection--style"
-            onClick={sorting}>
-            <option value="lowest">Price(lowest)</option>
-            <option value="#" disabled></option>
-            <option value="highest">Price(highest)</option>
-            <option value="#" disabled></option>
-            <option value="a-z">Price(a-z)</option>
-            <option value="#" disabled></option>
-            <option value="z-a">Price(z-a)</option>
-          </select>
-        </form>
+      <div className="right-controls">
+        {onOpenFilters && (
+          <button
+            type="button"
+            className="filter-chip"
+            onClick={onOpenFilters}
+          >
+            <FiSliders />
+            <span>Filter</span>
+          </button>
+        )}
+
+        <select
+          name="sort"
+          id="sort"
+          value={sorting_value}
+          className="sort-select"
+          onChange={sorting}
+          aria-label="Sort products"
+        >
+          <option value="lowest">Price: Low to High</option>
+          <option value="highest">Price: High to Low</option>
+          <option value="a-z">Name: A to Z</option>
+          <option value="z-a">Name: Z to A</option>
+        </select>
       </div>
     </Wrapper>
   );
 };
 
-const Wrapper = styled.section`
+const Wrapper = styled.div`
   display: flex;
   justify-content: space-between;
-  margin-top: 5rem;
+  align-items: center;
+  gap: 1.6rem;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.6rem;
+  padding: 1.4rem 2rem;
+  margin-bottom: 2.8rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
 
-  .sorting-list--grid {
+  .left-controls,
+  .right-controls {
     display: flex;
-    gap: 2rem;
-
-    .sort-btn {
-      padding: 0.8rem 1rem;
-      border: none;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      cursor: pointer;
-    }
-
-    .icon {
-      font-size: 1.6rem;
-    }
-    .active {
-      background-color: ${({ theme }) => theme.colors.black};
-      color: #fff;
-    }
+    align-items: center;
+    gap: 1.6rem;
   }
 
-  .sort-selection .sort-selection--style {
-    padding: 0.7rem 1.2rem;
+  .view-toggle {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 0.4rem;
+    border-radius: 1rem;
+    gap: 0.3rem;
+  }
+
+  .toggle-btn {
+    width: 3.6rem;
+    height: 3.6rem;
+    border: none;
+    border-radius: 0.8rem;
+    background: transparent;
+    color: #64748b;
+    display: grid;
+    place-items: center;
+    font-size: 1.7rem;
     cursor: pointer;
-    border-radius: 12px;
-    border: 1.5px solid rgb(98 84 243 / 50%);
-    background: #f8f9fa;
-    font-size: 14px;
-    color: #222;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    transition: border-color 0.2s, box-shadow 0.2s;
-    outline: none;
-    min-width: 160px;
-    margin-left: 1rem;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: ${({ theme }) => theme.colors.navy};
+    }
+
+    &.active {
+      background: #ffffff;
+      color: ${({ theme }) => theme.colors.primary};
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
   }
-  .sort-selection .sort-selection--style:focus {
-    border-color: rgb(98 84 243 / 50%);
-    box-shadow: 0 0 0 2px #007bff33;
+
+  .count-label {
+    font-size: 1.45rem;
+    color: ${({ theme }) => theme.colors.muted};
+    margin: 0;
+
+    strong {
+      color: ${({ theme }) => theme.colors.navy};
+      font-weight: 700;
+    }
   }
-  .sort-selection .sort-selection--style option {
-    padding: 0.7rem 1rem;
-    font-size: 1rem;
-    background: #fff;
-    color: #222;
+
+  .filter-chip {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 1.4rem;
+    border-radius: 1rem;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    color: ${({ theme }) => theme.colors.navy};
+    font-size: 1.35rem;
+    font-weight: 600;
+    cursor: pointer;
   }
-  @media (max-width: 600px) {
-    .sort-selection .sort-selection--style {
-      min-width: 120px;
-      font-size: 1rem;
-      padding: 0.5rem 0.7rem;
-      margin-left: 0.5rem;
+
+  .sort-select {
+    min-width: 19rem;
+    padding: 0.95rem 1.4rem;
+    border-radius: 1rem;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    font-size: 1.4rem;
+    font-weight: 500;
+    color: ${({ theme }) => theme.colors.navy};
+    cursor: pointer;
+  }
+
+  @media (max-width: 1023px) {
+    .filter-chip {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 699px) {
+    padding: 1.2rem 1.4rem;
+
+    .left-controls {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .right-controls {
+      width: 100%;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .sort-select {
+      flex: 1;
+      min-width: 0;
     }
   }
 `;

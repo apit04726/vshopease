@@ -3,57 +3,28 @@ import styled from "styled-components";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 
 const Pagination = ({ currentPage, totalPages, onPageChange }) => {
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-
   const handlePageChange = (page) => {
     if (page >= 1 && page <= totalPages && page !== currentPage) {
       onPageChange(page);
-      scrollToTop();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const getPageNumbers = () => {
     const pages = [];
     const maxVisible = 5;
-    
+
     if (totalPages <= maxVisible) {
-      // Show all pages if total pages is less than max visible
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(i);
-      }
+      for (let i = 1; i <= totalPages; i++) pages.push(i);
+    } else if (currentPage <= 3) {
+      for (let i = 1; i <= 3; i++) pages.push(i);
+      pages.push("ellipsis", totalPages);
+    } else if (currentPage >= totalPages - 2) {
+      pages.push(1, "ellipsis");
+      for (let i = totalPages - 2; i <= totalPages; i++) pages.push(i);
     } else {
-      // Smart pagination logic
-      if (currentPage <= 3) {
-        // Show first 3 pages, ellipsis, and last page
-        for (let i = 1; i <= 3; i++) {
-          pages.push(i);
-        }
-        pages.push("ellipsis");
-        pages.push(totalPages);
-      } else if (currentPage >= totalPages - 2) {
-        // Show first page, ellipsis, and last 3 pages
-        pages.push(1);
-        pages.push("ellipsis");
-        for (let i = totalPages - 2; i <= totalPages; i++) {
-          pages.push(i);
-        }
-      } else {
-        // Show first page, ellipsis, current-1, current, current+1, ellipsis, last page
-        pages.push(1);
-        pages.push("ellipsis");
-        pages.push(currentPage - 1);
-        pages.push(currentPage);
-        pages.push(currentPage + 1);
-        pages.push("ellipsis");
-        pages.push(totalPages);
-      }
+      pages.push(1, "ellipsis", currentPage - 1, currentPage, currentPage + 1, "ellipsis", totalPages);
     }
-    
     return pages;
   };
 
@@ -61,9 +32,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
 
   return (
     <Wrapper>
-      <div className="pagination-container">
+      <div className="pagination-bar">
         <button
-          className={`pagination-btn ${currentPage === 1 ? "disabled" : ""}`}
+          type="button"
+          className="nav-btn"
           onClick={() => handlePageChange(currentPage - 1)}
           disabled={currentPage === 1}
           aria-label="Previous page"
@@ -71,31 +43,29 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
           <FaChevronLeft />
         </button>
 
-        <div className="page-numbers">
-          {getPageNumbers().map((page, index) => {
-            if (page === "ellipsis") {
-              return (
-                <span key={`ellipsis-${index}`} className="ellipsis">
-                  ...
-                </span>
-              );
-            }
-            return (
+        <div className="pages">
+          {getPageNumbers().map((page, index) =>
+            page === "ellipsis" ? (
+              <span key={`e-${index}`} className="ellipsis">
+                …
+              </span>
+            ) : (
               <button
                 key={page}
-                className={`page-number ${currentPage === page ? "active" : ""}`}
+                type="button"
+                className={currentPage === page ? "num-btn active" : "num-btn"}
                 onClick={() => handlePageChange(page)}
-                aria-label={`Page ${page}`}
-                aria-current={currentPage === page ? "page" : null}
+                aria-current={currentPage === page ? "page" : undefined}
               >
                 {page}
               </button>
-            );
-          })}
+            )
+          )}
         </div>
 
         <button
-          className={`pagination-btn ${currentPage === totalPages ? "disabled" : ""}`}
+          type="button"
+          className="nav-btn"
           onClick={() => handlePageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
           aria-label="Next page"
@@ -103,138 +73,93 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
           <FaChevronRight />
         </button>
       </div>
-
-      <div className="page-info">
+      <p className="page-meta">
         Page {currentPage} of {totalPages}
-      </div>
+      </p>
     </Wrapper>
   );
 };
 
-const Wrapper = styled.section`
+const Wrapper = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 4rem 0;
-  gap: 2rem;
+  gap: 1.2rem;
+  padding: 4rem 0 2rem;
 
-  .pagination-container {
-    display: flex;
+  .pagination-bar {
+    display: inline-flex;
     align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
-    justify-content: center;
+    gap: 0.8rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.6rem;
+    padding: 0.8rem;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
   }
 
-  .pagination-btn {
+  .pages {
     display: flex;
     align-items: center;
-    justify-content: center;
-    width: 4rem;
-    height: 4rem;
-    border: 0.2rem solid ${({ theme }) => theme.colors.border};
-    background-color: ${({ theme }) => theme.colors.white};
-    color: ${({ theme }) => theme.colors.text};
-    border-radius: 0.5rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 1.6rem;
+    gap: 0.5rem;
+  }
 
-    &:hover:not(.disabled) {
-      background-color: ${({ theme }) => theme.colors.btn};
-      color: ${({ theme }) => theme.colors.white};
-      border-color: ${({ theme }) => theme.colors.btn};
-      transform: translateY(-0.2rem);
-      box-shadow: ${({ theme }) => theme.colors.shadowSupport};
+  .nav-btn,
+  .num-btn {
+    min-width: 4rem;
+    height: 4rem;
+    padding: 0 1rem;
+    border-radius: 1.1rem;
+    border: 1px solid transparent;
+    background: transparent;
+    color: ${({ theme }) => theme.colors.text};
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 1.45rem;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover:not(:disabled):not(.active) {
+      background: #f1f5f9;
+      color: ${({ theme }) => theme.colors.navy};
     }
 
-    &.disabled {
-      opacity: 0.5;
+    &.active {
+      background: ${({ theme }) => theme.colors.gradient};
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 6px 14px rgba(14, 165, 233, 0.28);
+    }
+
+    &:disabled {
+      opacity: 0.35;
       cursor: not-allowed;
     }
   }
 
-  .page-numbers {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .page-number {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 4rem;
-    height: 4rem;
-    padding: 0 1rem;
-    border: 0.2rem solid ${({ theme }) => theme.colors.border};
-    background-color: ${({ theme }) => theme.colors.white};
-    color: ${({ theme }) => theme.colors.text};
-    border-radius: 0.5rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 1.6rem;
-    font-weight: 500;
-
-    &:hover {
-      background-color: ${({ theme }) => theme.colors.btn};
-      color: ${({ theme }) => theme.colors.white};
-      border-color: ${({ theme }) => theme.colors.btn};
-      transform: translateY(-0.2rem);
-      box-shadow: ${({ theme }) => theme.colors.shadowSupport};
-    }
-
-    &.active {
-      background-color: ${({ theme }) => theme.colors.btn};
-      color: ${({ theme }) => theme.colors.white};
-      border-color: ${({ theme }) => theme.colors.btn};
-      font-weight: 700;
-      box-shadow: ${({ theme }) => theme.colors.shadowSupport};
-    }
-  }
-
   .ellipsis {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 4rem;
-    height: 4rem;
-    color: ${({ theme }) => theme.colors.text};
+    padding: 0 0.6rem;
+    color: #94a3b8;
     font-size: 1.6rem;
-    font-weight: 600;
   }
 
-  .page-info {
-    font-size: 1.4rem;
-    color: ${({ theme }) => theme.colors.text};
-    font-weight: 500;
+  .page-meta {
+    font-size: 1.3rem;
+    color: ${({ theme }) => theme.colors.muted};
+    margin: 0;
   }
 
-  @media (max-width: ${({ theme }) => theme.media.mobile}) {
-    padding: 3rem 0;
-
-    .pagination-btn,
-    .page-number {
-      width: 3.5rem;
-      height: 3.5rem;
-      font-size: 1.4rem;
-    }
-
-    .ellipsis {
-      width: 3.5rem;
-      height: 3.5rem;
-      font-size: 1.4rem;
-    }
-
-    .page-info {
-      font-size: 1.2rem;
+  @media (max-width: 699px) {
+    .nav-btn,
+    .num-btn {
+      min-width: 3.4rem;
+      height: 3.4rem;
+      font-size: 1.35rem;
+      border-radius: 0.9rem;
     }
   }
 `;
 
 export default Pagination;
-
-

@@ -1,5 +1,8 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { ThemeProvider } from "styled-components";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import About from "./About";
 import Home from "./Home";
 import Products from "./Products";
@@ -11,56 +14,96 @@ import Cart from "./Cart";
 import Checkout from "./Checkout";
 import ErrorPage from "./ErrorPage";
 import { GlobalStyle } from "./GlobalStyle";
-import { ThemeProvider } from "styled-components";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 
-const App = () => {
-  const theme = {
-    colors: {
-      heading: "rgb(24 24 29)",
-      text: "rgba(29 ,29, 29, .8)",
-      white: "#fff",
-      black: " #212529",
-      helper: "#8490ff",
+const theme = {
+  colors: {
+    navy: "#0B1F3A",
+    navySoft: "#122C4E",
+    heading: "#0F172A",
+    text: "#334155",
+    muted: "#64748B",
+    white: "#FFFFFF",
+    black: "#0F172A",
+    primary: "#0284C7",
+    primaryDark: "#0369A1",
+    emerald: "#10B981",
+    emeraldDark: "#059669",
+    helper: "#0EA5E9",
+    bg: "#F8FAFC",
+    surface: "#FFFFFF",
+    surfaceAlt: "#F1F5F9",
+    footer_bg: "#0B1F3A",
+    btn: "#0284C7",
+    danger: "#EF4444",
+    dangerSoft: "#FEF2F2",
+    border: "#E2E8F0",
+    borderStrong: "#CBD5E1",
+    hr: "rgba(255, 255, 255, 0.14)",
+    gradient: "linear-gradient(135deg, #0EA5E9 0%, #10B981 100%)",
+    gradientNavy: "linear-gradient(135deg, #0B1F3A 0%, #133A63 100%)",
+    shadowXs: "0 1px 2px rgba(15, 23, 42, 0.04)",
+    shadow: "0 4px 16px rgba(15, 23, 42, 0.06)",
+    shadowLg: "0 16px 40px rgba(11, 31, 58, 0.10)",
+    shadowSupport: "0 8px 24px rgba(14, 165, 233, 0.18)",
+  },
+  fonts: {
+    heading: "'Plus Jakarta Sans', 'Inter', sans-serif",
+    body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  },
+  radius: {
+    sm: "0.8rem",
+    md: "1.2rem",
+    lg: "1.8rem",
+    xl: "2.4rem",
+    full: "9999px",
+  },
+  media: {
+    mobile: "699px",
+    tab: "1023px",
+    desktop: "1200px",
+  },
+};
 
-      bg: "#F6F8FA",
-      footer_bg: "#0a1435",
-      btn: "rgb(98 84 243)",
-      border: "rgba(98, 84, 243, 0.5)",
-      hr: "#ffffff",
-      gradient:
-        "linear-gradient(0deg, rgb(132 144 255) 0%, rgb(98 189 252) 100%)",
-      shadow:
-        "rgba(0, 0, 0, 0.02) 0px 1px 3px 0px,rgba(27, 31, 35, 0.15) 0px 0px 0px 1px;",
-      shadowSupport: " rgba(0, 0, 0, 0.16) 0px 1px 4px",
-    },
-    media: {
-      mobile: "768px",
-      tab: "998px",
-    },
-  };
+const App = () => {
   return (
     <ThemeProvider theme={theme}>
       <Router future={{ v7_startTransition: true }}>
         <GlobalStyle />
-        <Header />
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/login" element={<LoginForm />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/vshopease/:id" element={<SingleProduct />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/*" element={<ErrorPage />} />
-        </Routes>
-        <Footer />
-      </Router>   
+        <div className="app-shell">
+          <Header />
+          <main className="app-main">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/products" element={<Products />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/login" element={<LoginForm />} />
+              <Route path="/register" element={<Register />} />
+              <Route path="/kvshops/:id" element={<SingleProduct />} />
+              <Route path="/vshopease/:id" element={<SingleProduct />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/*" element={<ErrorPage />} />
+            </Routes>
+          </main>
+          <Footer />
+        </div>
+        <ToastContainer
+          position="top-right"
+          autoClose={3000}
+          hideProgressBar={false}
+          newestOnTop
+          closeOnClick
+          pauseOnFocusLoss
+          draggable
+          pauseOnHover
+          theme="light"
+        />
+      </Router>
     </ThemeProvider>
   );
-};      
+};
+
 export default App;

@@ -1,16 +1,24 @@
 import React, { useState } from "react";
-import { ToastContainer, toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import styled from "styled-components";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  FiUser,
+  FiMail,
+  FiLock,
+  FiEye,
+  FiEyeOff,
+  FiArrowRight,
+} from "react-icons/fi";
+import { Button } from "./styles/Button";
 
 const Register = () => {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    password: ""
+    password: "",
   });
-  // Remove message and showMsg state, use toast instead
+  const [showPwd, setShowPwd] = useState(false);
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -20,169 +28,253 @@ const Register = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Get users from localStorage
     const users = JSON.parse(localStorage.getItem("users") || "[]");
-    // Check if email already exists
-    const exists = users.some(u => u.email === formData.email);
+    const exists = users.some((u) => u.email === formData.email);
     if (exists) {
-  toast.warn("Email already registered. Please login.", { position: "top-right" });
+      toast.warn("Email already registered. Please login.");
       return;
     }
-    // Add new user
     users.push({
       name: formData.name,
       email: formData.email,
-      password: formData.password
+      password: formData.password,
     });
     localStorage.setItem("users", JSON.stringify(users));
-  toast.success("Registration successful! Please login.", { position: "top-right" });
-    setTimeout(() => {
-      navigate("/login");
-    }, 1500);
+    toast.success("Registration successful! Please login.");
+    setTimeout(() => navigate("/login"), 1200);
   };
+
   return (
     <Wrapper>
-      <h2 className="common-heading">Register Now</h2>
-      <FormContainer>
-        <ContactForm>
-          {/* Toast notifications will show here */}
-          <ToastContainer
-            position="top-right"
-            toastStyle={{ fontSize: '16px', borderRadius: '8px', minWidth: '280px' }}
-            bodyStyle={{ fontSize: '16px' }}
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop={true}
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-          />
-          <form onSubmit={handleSubmit} className="contact-inputs">
-            <Input
-              type="text"
-              name="name"
-              placeholder="Name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              autoComplete="off"
+      <div className="container">
+        <div className="auth-card">
+          <div className="auth-head">
+            <img
+              src="/images/kv-logo.svg"
+              alt="KV Shops"
+              className="auth-logo"
             />
-            <Input
-              type="email"
-              name="email"
-              placeholder="Email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              autoComplete="off"
-            />
-            <Input
-              type="password"
-              name="password"
-              placeholder="Password"
-              value={formData.password}
-              onChange={handleChange}
-              required
-              autoComplete="off"
-            />
-            <SubmitButton type="submit">Register</SubmitButton>
+            <h1>Create Account</h1>
+            <p>Join KV Shops for faster checkout and exclusive member offers.</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="auth-form">
+            <div className="field">
+              <label htmlFor="reg-name">Full Name</label>
+              <div className="input-wrap">
+                <FiUser className="input-icon" />
+                <input
+                  id="reg-name"
+                  type="text"
+                  name="name"
+                  placeholder="Enter your full name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  autoComplete="name"
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="reg-email">Email Address</label>
+              <div className="input-wrap">
+                <FiMail className="input-icon" />
+                <input
+                  id="reg-email"
+                  type="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  autoComplete="email"
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="reg-password">Password</label>
+              <div className="input-wrap">
+                <FiLock className="input-icon" />
+                <input
+                  id="reg-password"
+                  type={showPwd ? "text" : "password"}
+                  name="password"
+                  placeholder="Create a strong password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  autoComplete="new-password"
+                />
+                <button
+                  type="button"
+                  className="eye-btn"
+                  onClick={() => setShowPwd((p) => !p)}
+                  aria-label={showPwd ? "Hide password" : "Show password"}
+                >
+                  {showPwd ? <FiEyeOff /> : <FiEye />}
+                </button>
+              </div>
+            </div>
+
+            <Button type="submit" className="submit-btn">
+              Create Account <FiArrowRight />
+            </Button>
           </form>
-          <NoAccount>
-            Already have an account?
-            <a href="/login" className="register-link">Login now</a>
-          </NoAccount>
-        </ContactForm>
-      </FormContainer>
+
+          <p className="switch-text">
+            Already have an account?{" "}
+            <Link to="/login" className="switch-link">
+              Sign in here
+            </Link>
+          </p>
+        </div>
+      </div>
     </Wrapper>
   );
 };
-// Styled Components (copied and adapted from login.js)
+
 const Wrapper = styled.section`
-  padding: 9rem 0 5rem 0;
-  text-align: center;
-  background-color: ${({ theme }) => theme.colors.bg};
-`;
+  padding: 6.4rem 0 3rem;
+  background: radial-gradient(
+      circle at 20% 20%,
+      rgba(16, 185, 129, 0.1),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 80% 80%,
+      rgba(14, 165, 233, 0.12),
+      transparent 45%
+    ),
+    ${({ theme }) => theme.colors.bg};
 
-const FormContainer = styled.div`
-  margin: 6rem auto 0;
-  max-width: 1200px;
-  padding: 0 2rem;
-`;
-
-const ContactForm = styled.div`
-  max-width: 50rem;
-  margin: 0 auto;
-  position: relative;
-`;
-
-// Removed unused Message styled component
-
-const Input = styled.input`
-  width: 100%;
-  padding: 1.6rem 2.4rem;
-  margin-bottom: 2rem;
-  color: ${({ theme }) => theme.colors.text};
-  background-color: ${({ theme }) => theme.colors.bg};
-  border: 1px solid rgba(98, 84, 243, 0.5);
-  text-transform: uppercase;
-  box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
-  border-radius: 10px;
-  font-size: 1.4rem;
-  transition: all 0.3s;
-
-  &:focus {
-    outline: none;
-    border-color: ${({ theme }) => theme.colors.btn};
-    box-shadow: 0 0 0 2px rgba(98, 84, 243, 0.2);
+  .auth-card {
+    max-width: 46rem;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2.4rem;
+    padding: 4rem 3.6rem;
+    box-shadow: 0 20px 50px rgba(11, 31, 58, 0.08);
   }
 
-  &::placeholder {
-    color: ${({ theme }) => theme.colors.text};
-    opacity: 0.6;
-  }
-`;
+  .auth-head {
+    text-align: center;
+    margin-bottom: 3rem;
 
-const SubmitButton = styled.button`
-  width: 14rem;
-  padding: 1.2rem 2.4rem;
-  background-color: ${({ theme }) => theme.colors.btn};
-  color: ${({ theme }) => theme.colors.white};
-  border: none;
-  border-radius: 10px;
-  font-size: 1.4rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.3s;
-  box-shadow: rgba(0, 0, 0, 0.16) 0px 1px 4px;
+    .auth-logo {
+      height: 5.4rem;
+      width: auto;
+      margin: 0 auto 2rem;
+    }
 
-  &:hover {
-    background-color: ${({ theme }) => theme.colors.white};
-    border: 1px solid ${({ theme }) => theme.colors.btn};
-    color: ${({ theme }) => theme.colors.btn};
-    transform: scale(0.95);
+    h1 {
+      font-size: 2.8rem;
+      color: ${({ theme }) => theme.colors.navy};
+      margin-bottom: 0.6rem;
+    }
+
+    p {
+      color: ${({ theme }) => theme.colors.muted};
+      font-size: 1.48rem;
+      margin: 0;
+    }
   }
 
-  &:active {
-    transform: scale(0.9);
+  .auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
   }
-`;
 
-const NoAccount = styled.div`
-  margin-top: 1.5rem;
-  font-size: 16px;
-  color: #333;
-  .register-link {
-    color: #007bff;
-    text-decoration: underline;
-    font-weight: 500;
-    margin-left: 0.3rem;
-    transition: color 0.2s;
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+
+    label {
+      font-family: ${({ theme }) => theme.fonts.heading};
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: ${({ theme }) => theme.colors.navy};
+    }
   }
-  .register-link:hover {
-    color: #0056b3;
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .input-icon {
+      position: absolute;
+      left: 1.4rem;
+      font-size: 1.8rem;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    input {
+      width: 100%;
+      padding: 1.35rem 4.2rem 1.35rem 4.4rem;
+      border-radius: 1.2rem;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      font-size: 1.5rem;
+
+      &:focus {
+        background: #fff;
+      }
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 1.2rem;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 1.8rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0.4rem;
+
+      &:hover {
+        color: ${({ theme }) => theme.colors.navy};
+      }
+    }
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 0.6rem;
+    min-height: 5rem;
+    font-size: 1.55rem;
+  }
+
+  .switch-text {
+    text-align: center;
+    margin: 2.4rem 0 0;
+    font-size: 1.45rem;
+    color: ${({ theme }) => theme.colors.muted};
+
+    .switch-link {
+      color: ${({ theme }) => theme.colors.primary};
+      font-weight: 700;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  @media (max-width: 699px) {
+    padding: 3.6rem 0 1.6rem;
+
+    .auth-card {
+      padding: 2.8rem 2rem;
+      border-radius: 2rem;
+    }
   }
 `;
 

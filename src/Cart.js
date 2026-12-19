@@ -1,303 +1,331 @@
 import { useEffect } from "react";
 import styled from "styled-components";
+import { NavLink } from "react-router-dom";
+import { FiShoppingBag, FiArrowLeft, FiTrash2, FiLock, FiArrowRight } from "react-icons/fi";
 import { useCartContext } from "./context/cart_context";
 import CartItem from "./components/CartItem";
-import { NavLink } from "react-router-dom";
 import { Button } from "./styles/Button";
 import FormatPrice from "./Helpers/FormatPrice";
 
 const Cart = () => {
-  const { cart, clearCart, total_price, shipping_fee } = useCartContext();
-  // scroll to top when cart page mounts
+  const { cart, clearCart, total_price, shipping_fee, total_item } =
+    useCartContext();
+
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   }, []);
+
   if (cart.length === 0) {
     return (
-      <EmptyDiv>
-        <h3>No <a className="homeUrl" href="https://vshopease.vercel.app/Products">Cart</a> in Item</h3>
-      </EmptyDiv>
-    )
+      <EmptyState>
+        <div className="container">
+          <div className="empty-card">
+            <div className="icon-circle">
+              <FiShoppingBag />
+            </div>
+            <h2>Your cart is empty</h2>
+            <p>
+              Looks like you haven’t added anything yet. Explore our latest
+              collections and find something you’ll love.
+            </p>
+            <NavLink to="/products">
+              <Button>
+                Start Shopping <FiArrowRight />
+              </Button>
+            </NavLink>
+          </div>
+        </div>
+      </EmptyState>
+    );
   }
+
   return (
     <Wrapper>
       <div className="container">
-        <div className="cart_heading grid grid-five-column">
-          <p>Item</p>
-          <p className="cart-hide">Price</p>
-          <p>Quantity</p>
-          <p className="cart-hide">Subtotal</p>
-          <p>Remove</p>
-        </div>
-        <hr />
-        <div className="cart-item">
-          {cart.map((curElem) => {
-            return <CartItem key={curElem.id} {...curElem} />;
-          })}
-        </div>
-        <hr />
-        <div className="cart-two-button">
-          <NavLink to="/products">
-            <Button className="continue-shopping">Continue Shopping</Button>
-          </NavLink>
-          <Button className="btn btn-clear" id="clear-btn" onClick={clearCart}>Clear Cart</Button>
-          <NavLink to="/checkout">
-            <Button className="checkout-btn">Proceed to Checkout</Button>
-          </NavLink>
+        <div className="page-head">
+          <div>
+            <span className="intro-data">Shopping Bag</span>
+            <h1>Your Cart ({total_item})</h1>
+          </div>
+          <Button $variant="danger" onClick={clearCart} className="clear-btn">
+            <FiTrash2 /> Clear Cart
+          </Button>
         </div>
 
-        {/* Cart Summary Section */}
-        <div className="order-total--amount">
-          <div className="order-total--subdata">
-            <div>
-              <p>Subtotal:</p>
-              <p><FormatPrice price={total_price} /></p>
+        <div className="cart-layout">
+          {/* Items Column */}
+          <div className="items-card">
+            <div className="table-head">
+              <span>Product</span>
+              <span>Price</span>
+              <span>Quantity</span>
+              <span>Subtotal</span>
+              <span />
             </div>
-            <div>
-              <p>Shipping Fee:</p>
-              <p><FormatPrice price={shipping_fee} /></p>
+
+            <div className="items-list">
+              {cart.map((curElem) => (
+                <CartItem key={curElem.id} {...curElem} />
+              ))}
             </div>
-            <div>
-              <p>Order Total:</p>
-              <p><FormatPrice price={total_price + shipping_fee} /></p>
+
+            <div className="card-footer">
+              <NavLink to="/products" className="continue-link">
+                <FiArrowLeft /> Continue Shopping
+              </NavLink>
             </div>
           </div>
+
+          {/* Summary Column */}
+          <aside className="summary-card">
+            <h2>Order Summary</h2>
+
+            <div className="summary-rows">
+              <div className="sum-row">
+                <span>Subtotal ({total_item} items)</span>
+                <strong>
+                  <FormatPrice price={total_price} />
+                </strong>
+              </div>
+              <div className="sum-row">
+                <span>Shipping Fee</span>
+                <strong>
+                  <FormatPrice price={shipping_fee} />
+                </strong>
+              </div>
+              <div className="sum-divider" />
+              <div className="sum-row total">
+                <span>Order Total</span>
+                <strong className="total-val">
+                  <FormatPrice price={total_price + shipping_fee} />
+                </strong>
+              </div>
+            </div>
+
+            <NavLink to="/checkout" className="checkout-link">
+              <Button className="checkout-btn">
+                <FiLock /> Proceed to Checkout
+              </Button>
+            </NavLink>
+
+            <p className="secure-caption">
+              Secure SSL encrypted checkout. Free 30-day returns on all items.
+            </p>
+          </aside>
         </div>
       </div>
     </Wrapper>
   );
 };
 
-const EmptyDiv = styled.div`
-   display: grid;
-   place-items: center;
-   height: 50vh;
+const EmptyState = styled.section`
+  padding: 8rem 0;
 
-   h3 {
-    font-size: 3.2rem;
-    text-transform: capitalize;
-    font-weight: 300;
-   }
+  .empty-card {
+    max-width: 52rem;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2.4rem;
+    padding: 5.6rem 3.2rem;
+    text-align: center;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+
+    .icon-circle {
+      width: 7.6rem;
+      height: 7.6rem;
+      border-radius: 50%;
+      background: #f0f9ff;
+      color: ${({ theme }) => theme.colors.primary};
+      font-size: 3.4rem;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 2rem;
+    }
+
+    h2 {
+      font-size: 2.6rem;
+      color: ${({ theme }) => theme.colors.navy};
+      margin-bottom: 1rem;
+    }
+
+    p {
+      color: ${({ theme }) => theme.colors.muted};
+      margin-bottom: 2.8rem;
+    }
+  }
 `;
 
 const Wrapper = styled.section`
-  padding: 9rem 0;
+  padding: 4.8rem 0 2rem;
 
-  .grid-four-column {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
-.continue-shopping:hover {
-  background-color: rgb(0, 142, 185)!important;
-  }
-
-.continue-shopping {
-  border-radius: 5px;
-  background-color: darkblue !important;
-  }
-
-  #clear-btn{
-  border-radius: 5px;
-  }
-  .checkout-btn{
-  border-radius: 5px;
-  }
-
-  #clear-btn:hover{
- background-color: green;
-  }
-
-  .grid-five-column {
-    grid-template-columns: repeat(4, 1fr) 0.3fr;
-    text-align: center;
-    align-items: center;
-  }
-  .cart-heading {
-    text-align: center;
-    text-transform: uppercase;
-  }
-  hr {
-    margin-top: 1rem;
-  }
-  .cart-item {
-    padding: 3.2rem 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3.2rem;
-  }
-
-  .cart-user--profile {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 1.2rem;
-    margin-bottom: 5.4rem;
-
-    img {
-      width: 8rem;
-      height: 8rem;
-      border-radius: 50%;
-    }
-    h2 {
-      font-size: 2.4rem;
-    }
-  }
-  .cart-user--name {
-    text-transform: capitalize;
-  }
-  .cart-image--name {
-    /* background-color: red; */
-    align-items: center;
-    display: grid;
-    gap: 1rem;
-    grid-template-columns: 0.4fr 1fr;
-    text-transform: capitalize;
-    text-align: left;
-    img {
-      max-width: 5rem;
-      height: 5rem;
-      object-fit: contain;
-      color: transparent;
-    }
-
-    .color-div {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 1rem;
-
-      .color-style {
-        width: 1.4rem;
-        height: 1.4rem;
-
-        border-radius: 50%;
-      }
-    }
-  }
-
-  .cart-two-button {
-    margin-top: 2rem;
+  .page-head {
     display: flex;
     justify-content: space-between;
+    align-items: flex-end;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 3.2rem;
 
-    .btn-clear {
-      background-color: #e74c3c;
+    h1 {
+      font-size: clamp(2.6rem, 3.6vw, 3.8rem);
+      color: ${({ theme }) => theme.colors.navy};
     }
   }
 
-  .amount-toggle {
-    display: flex;
-    justify-content: center;
+  .cart-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36rem;
+    gap: 2.8rem;
+    align-items: start;
+  }
+
+  .items-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2.2rem;
+    overflow: hidden;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.04);
+  }
+
+  .table-head {
+    display: grid;
+    grid-template-columns: 2.2fr 1fr 1.2fr 1fr 4.4rem;
+    gap: 1.6rem;
     align-items: center;
-    gap: 2.4rem;
-    font-size: 1.4rem;
-
-    button {
-      border: none;
-      background-color: #fff;
-      cursor: pointer;
-    }
-
-    .amount-style {
-      font-size: 2.4rem;
-      color: ${({ theme }) => theme.colors.btn};
-    }
+    padding: 1.6rem 2.4rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: ${({ theme }) => theme.colors.muted};
   }
 
-  .remove_icon {
-    font-size: 1.6rem;
-    color: rgb(101 34 102);
-    cursor: pointer;
-  }
-
-  .order-total--amount {
-    width: 100%;
-    margin: 4.8rem 0;
-    text-transform: capitalize;
+  .items-list {
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-end;
+  }
 
-    .order-total--subdata {
-      border: 0.1rem solid #f0f0f0;
-      display: flex;
-      flex-direction: column;
-      gap: 1.8rem;
-      padding: 3.2rem;
-    }
-    div {  
-      display: flex;
-      gap: 3.2rem;
-      justify-content: space-between;
-    }
+  .card-footer {
+    padding: 1.8rem 2.4rem;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
 
-    div:last-child {
-      background-color: #fafafa;
-    }
+    .continue-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-family: ${({ theme }) => theme.fonts.heading};
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: ${({ theme }) => theme.colors.primary};
+      transition: gap 0.2s ease;
 
-    div p:last-child {
-      font-weight: bold;
-      color: ${({ theme }) => theme.colors.heading};
+      &:hover {
+        gap: 1rem;
+      }
     }
   }
 
-  @media (max-width: ${({ theme }) => theme.media.mobile}) {
-    padding: 2rem 0.5rem;
-    .grid-five-column {
-      grid-template-columns: 1fr 0.7fr 1fr;
-      font-size: 1.3rem;
-      gap: 0.5rem;
+  .summary-card {
+    position: sticky;
+    top: 9.6rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2.2rem;
+    padding: 2.8rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+
+    h2 {
+      font-size: 2rem;
+      color: ${({ theme }) => theme.colors.navy};
+      margin-bottom: 2rem;
     }
-    .cart-heading {
-      font-size: 1.2rem;
-      padding: 0.5rem 0;
+  }
+
+  .summary-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
+    margin-bottom: 2.4rem;
+  }
+
+  .sum-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.5rem;
+    color: ${({ theme }) => theme.colors.muted};
+
+    strong {
+      color: ${({ theme }) => theme.colors.navy};
+      font-weight: 700;
     }
-    .cart-hide {
+
+    &.total {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: ${({ theme }) => theme.colors.navy};
+
+      .total-val {
+        font-family: ${({ theme }) => theme.fonts.heading};
+        font-size: 2.4rem;
+        color: ${({ theme }) => theme.colors.primary};
+      }
+    }
+  }
+
+  .sum-divider {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 0.4rem 0;
+  }
+
+  .checkout-link,
+  .checkout-btn {
+    width: 100%;
+  }
+
+  .secure-caption {
+    margin: 1.4rem 0 0;
+    text-align: center;
+    font-size: 1.25rem;
+    color: ${({ theme }) => theme.colors.muted};
+  }
+
+  /* Tablet: 700px - 1023px */
+  @media (max-width: 1023px) {
+    .cart-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .summary-card {
+      position: static;
+    }
+  }
+
+  /* Mobile: 300px - 699px */
+  @media (max-width: 699px) {
+    padding: 3.2rem 0 1rem;
+
+    .table-head {
       display: none;
     }
-    .cart-item {
-      gap: 1.2rem;
-      padding: 1.2rem 0;
-    }
-    .cart-image--name img {
-      max-width: 3.5rem;
-      height: 3.5rem;
-    }
-    .cart-two-button {
+
+    .page-head {
       flex-direction: column;
-      gap: 1rem;
-      align-items: stretch;
-      button, a {
+      align-items: flex-start;
+
+      .clear-btn {
         width: 100%;
-        font-size: 1.3rem;
-        padding: 1rem 0.5rem;
       }
     }
-    .order-total--amount {
-      width: 100%;
-      align-items: stretch;
-      margin: 2rem 0 0 0;
-      .order-total--subdata {
-        width: 100%;
-        padding: 1.2rem;
-        gap: 1rem;
-      }
-      div {
-        flex-direction: row;
-        gap: 1rem;
-        font-size: 1.2rem;
-      }
-    }
-    .amount-toggle {
-      gap: 1rem;
-      font-size: 1.2rem;
-      .amount-style {
-        font-size: 1.5rem;
-      }
-    }
-    .remove_icon {
-      font-size: 1.3rem;
+
+    .summary-card {
+      padding: 2rem;
     }
   }
 `;

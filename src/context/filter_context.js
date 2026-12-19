@@ -19,65 +19,54 @@ const initialState = {
     maxPrice: 0,
     price: 0,
     minPrice: 0,
-
   },
 };
 
 export const FilterContextProvider = ({ children }) => {
   const { products } = useProductContext();
-
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  const setGridView = () => {
-    return dispatch({ type: "SET_GRID_VIEW" });
-  };
+  const setGridView = () => dispatch({ type: "SET_GRID_VIEW" });
+  const setListView = () => dispatch({ type: "SET_LIST_VIEW" });
 
-  const setListView = () => {
-    return dispatch({ type: "SET_LIST_VIEW" });
-  };
-
-  // sorting function
   const sorting = (event) => {
-    let userValue = event.target.value;
-    dispatch({ type: "GET_SORT_VALUE", payload: userValue });
+    dispatch({ type: "GET_SORT_VALUE", payload: event.target.value });
   };
 
   const updateFilterValue = (event) => {
-    let name = event.target.name;
-    let value = event.target.value;
-
-    return dispatch({ type: "UPDATE_FILTERS_VALUE", payload: { name, value } });
+    const { name, value } = event.target;
+    dispatch({ type: "UPDATE_FILTERS_VALUE", payload: { name, value } });
   };
 
+  const clearFilters = () => dispatch({ type: "CLEAR_FILTERS" });
 
-  // to clear the filter
-  const clearFilters = () => {
-    dispatch ({type: "CLEAR_FILTERS"});
-  }
-
-  // Pagination function
   const setCurrentPage = (page) => {
     dispatch({ type: "SET_CURRENT_PAGE", payload: page });
   };
-  
-  useEffect(() => {
-    dispatch({ type: "FILTER_PRODUCTS" });
-    dispatch({ type: "SORTING_PRODUCTS" });
-  }, [products, state.sorting_value, state.filters]);
 
+  // Load products first when API resolves
   useEffect(() => {
     dispatch({ type: "LOAD_FILTER_PRODUCTS", payload: products });
   }, [products]);
 
-  // Calculate pagination
+  // Filter and sort whenever filters, sorting, or loaded products change
+  useEffect(() => {
+    if (state.all_products.length > 0) {
+      dispatch({ type: "FILTER_PRODUCTS" });
+      dispatch({ type: "SORTING_PRODUCTS" });
+    }
+  }, [state.all_products, state.sorting_value, state.filters]);
+
   const productsPerPage = state.productsPerPage || 9;
   const totalProducts = state.filter_products.length;
   const totalPages = Math.ceil(totalProducts / productsPerPage);
   const indexOfLastProduct = state.currentPage * productsPerPage;
   const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
-  const currentProducts = state.filter_products.slice(indexOfFirstProduct, indexOfLastProduct);
+  const currentProducts = state.filter_products.slice(
+    indexOfFirstProduct,
+    indexOfLastProduct
+  );
 
-  // Reset to page 1 when filtered products change and current page is invalid
   useEffect(() => {
     if (totalPages > 0 && state.currentPage > totalPages) {
       dispatch({ type: "SET_CURRENT_PAGE", payload: 1 });
@@ -98,13 +87,11 @@ export const FilterContextProvider = ({ children }) => {
         totalPages,
         totalProducts,
         currentPage: state.currentPage,
-      }}>
+      }}
+    >
       {children}
     </FilterContext.Provider>
   );
 };
 
-export const useFilterContext = () => {
-  return useContext(FilterContext);
-};
-
+export const useFilterContext = () => useContext(FilterContext);

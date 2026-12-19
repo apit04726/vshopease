@@ -2,19 +2,17 @@ import { FaStar, FaStarHalfAlt } from "react-icons/fa";
 import { AiOutlineStar } from "react-icons/ai";
 import styled from "styled-components";
 
-
-const Star = ({ stars, reviews }) => {
-  const ratingStar = Array.from({ length: 5 }, (elem, index) => {
-    let number = index + 0.5;
-  
+const Star = ({ stars = 0, reviews = 0 }) => {
+  const ratingStar = Array.from({ length: 5 }, (_, index) => {
+    const number = index + 0.5;
     return (
-      <span key={index}>
+      <span key={index} className="star-span">
         {stars >= index + 1 ? (
-          <FaStar className="icon" />
+          <FaStar className="icon filled" />
         ) : stars >= number ? (
-          <FaStarHalfAlt className="icon" />
+          <FaStarHalfAlt className="icon filled" />
         ) : (
-          <AiOutlineStar className="icon" />
+          <AiOutlineStar className="icon empty" />
         )}
       </span>
     );
@@ -22,33 +20,52 @@ const Star = ({ stars, reviews }) => {
 
   return (
     <Wrapper>
-      <div className="icon-style">
-        {ratingStar}
-        <p>({reviews} customer reviews)</p>
-      </div>
+      <div className="stars-row">{ratingStar}</div>
+      <span className="score">{Number(stars).toFixed(1)}</span>
+      <span className="reviews">({reviews} customer reviews)</span>
     </Wrapper>
   );
 };
 
-const Wrapper = styled.section`
-  .icon-style {
-    display: flex;
-    gap: 0.2rem;
+const Wrapper = styled.div`
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+
+  .stars-row {
+    display: inline-flex;
     align-items: center;
-    justify-content: flex-start;
+    gap: 0.25rem;
+  }
 
-    .icon {
+  .star-span {
+    display: inline-flex;
+  }
+
+  .icon {
+    font-size: 1.8rem;
+
+    &.filled {
+      color: #f59e0b;
+    }
+
+    &.empty {
+      color: #cbd5e1;
       font-size: 2rem;
-      color: orange;
     }
+  }
 
-    .empty-icon {
-      font-size: 2.6rem;
-    }
-    p {
-      margin: 0;
-      padding-left: 1.2rem;
-    }
+  .score {
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: ${({ theme }) => theme.colors.navy};
+  }
+
+  .reviews {
+    font-size: 1.4rem;
+    color: ${({ theme }) => theme.colors.muted};
   }
 `;
 

@@ -1,397 +1,576 @@
-import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
-import { RiLoginCircleLine } from "react-icons/ri";
+import React, { useState, useEffect } from "react";
+import { NavLink, useNavigate } from "react-router-dom";
 import styled from "styled-components";
-import { FiShoppingCart } from "react-icons/fi";
-import { CgMenu, CgClose } from "react-icons/cg";
+import { FiShoppingCart, FiUser, FiLogOut, FiLogIn } from "react-icons/fi";
+import { CgMenuRight, CgClose } from "react-icons/cg";
 import { useCartContext } from "../context/cart_context";
 
-const NavWrapper = styled.nav`
-    .navbar-lists {
-      display: flex;
-      gap: 4.8rem;
-      align-items: center;
-      .navbar-link {
-        &:link,
-        &:visited {
-          display: inline-block;
-          text-decoration: none;
-          font-size: 1.8rem;
-          font-weight: 500;
-          text-transform: uppercase;
-          color: ${({ theme }) => theme.colors.black};
-          transition: color 0.3s linear;
-        }
-
-        &:hover,
-        &:active {
-          color: ${({ theme }) => theme.colors.helper};
-        } 
-      }
-    }
-    .mobile-navbar-btn {
-      display: none;
-      background-color: transparent;
-      cursor: pointer;
-      border: none;
-    }
-
-    .mobile-nav-icon[name="close-outline"] {
-      display: none;
-    }
-
-    .close-outline {
-      display: none;
-    }
-
-    .cart-trolley--link {
-      position: relative;
-
-      .cart-trolley {
-        position: relative;
-        font-size: 3.2rem;
-      }
-
-      .cart-total--item {
-        width: 2.4rem;
-        height: 2.4rem;
-        position: absolute;
-        background-color: #000;
-        color: #000;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        top: -20%;
-        left: 70%;
-        background-color: ${({ theme }) => theme.colors.helper};
-      }
-    }
-
-    .user-login--name {
-      text-transform: capitalize;
-    }
-
-    .user-logout,
-    .user-login {
-      font-size: 1.4rem;
-      padding: 0.8rem 1.4rem;
-    }
-
-    @media (max-width: ${({ theme }) => theme.media.mobile}) {
-      .mobile-navbar-btn {
-        display: inline-block;
-        z-index: 9999;
-        border: ${({ theme }) => theme.colors.black};
-
-        .mobile-nav-icon {
-          font-size: 4.2rem;
-          color: ${({ theme }) => theme.colors.black};
-        }
-      }
-
-      .active .mobile-nav-icon {
-        display: none;
-        font-size: 4.2rem;
-        position: absolute;
-        top: 30%;
-        right: 10%;
-        color: ${({ theme }) => theme.colors.black};
-        z-index: 9999;
-      }
-
-      .active .close-outline {
-        display: inline-block;
-      }
-
-      .navbar-lists {
-        width: 100vw;
-        height: 100vh;
-        position: fixed;
-        top: 0;
-        left: 0;
-        background-color: #fff;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-
-        visibility: hidden;
-        opacity: 0;
-        transform: translateX(100%);
-        /* transform-origin: top; */
-        transition: all 3s linear;
-      }
-
-      .active .navbar-lists {
-        visibility: visible;
-        opacity: 1;
-        transform: translateX(0);
-        z-index: 999;
-        transform-origin: right;
-        transition: all 3s linear;
-
-        .navbar-link {
-          font-size: 4.2rem;
-        }
-      }
-      .cart-trolley--link {
-        position: relative;
-
-        .cart-trolley {
-          position: relative;
-          font-size: 5.2rem;
-        }
-
-        .cart-total--item {
-          width: 4.2rem;
-          height: 4.2rem;
-          font-size: 2rem;
-        }
-      }
-
-      .user-logout,
-      .user-login {
-        font-size: 2.2rem;
-        padding: 0.8rem 1.4rem;
-      }
-    }
-  `;
-
 const Nav = () => {
-  const [menuIcon, setMenuIcon] = useState();
+  const [menuOpen, setMenuOpen] = useState(false);
   const { total_item } = useCartContext();
-  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
-  const [user, setUser] = useState(() => {
-    const u = localStorage.getItem("user");
-    return u ? JSON.parse(u) : null;
-  });
+  const navigate = useNavigate();
 
-  // Listen for login/logout changes (optional, for multi-tab)
-  React.useEffect(() => {
-    const handleStorage = () => {
-      setIsLoggedIn(!!localStorage.getItem("token"));
-      const u = localStorage.getItem("user");
-      setUser(u ? JSON.parse(u) : null);
+  const readAuth = () => {
+    const token = !!localStorage.getItem("token");
+    let user = null;
+    try {
+      const raw = localStorage.getItem("user");
+      user = raw ? JSON.parse(raw) : null;
+    } catch {
+      user = null;
+    }
+    return { token, user };
+  };
+
+  const [auth, setAuth] = useState(readAuth);
+
+  useEffect(() => {
+    const syncAuth = () => setAuth(readAuth());
+    window.addEventListener("storage", syncAuth);
+    window.addEventListener("userChanged", syncAuth);
+    return () => {
+      window.removeEventListener("storage", syncAuth);
+      window.removeEventListener("userChanged", syncAuth);
     };
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
-  // Listen for changes to token/user in localStorage (for same-tab updates)
-  React.useEffect(() => {
-    const interval = setInterval(() => {
-      const token = localStorage.getItem("token");
-      const u = localStorage.getItem("user");
-      setIsLoggedIn(!!token);
-      setUser(u ? JSON.parse(u) : null);
-    }, 500);
-    return () => clearInterval(interval);
-  }, []);
+  useEffect(() => {
+    if (menuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
 
   const handleLogout = () => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
-  setIsLoggedIn(false);
-  setUser(null);
-  window.dispatchEvent(new Event("userChanged"));
-  window.location.href = "/login";
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setAuth({ token: false, user: null });
+    window.dispatchEvent(new Event("userChanged"));
+    setMenuOpen(false);
+    navigate("/login");
   };
+
+  const closeMenu = () => setMenuOpen(false);
 
   return (
     <NavWrapper>
-      <div className={menuIcon ? "navbar active" : "navbar"}>
-        <ul className=" navbar-lists">
+      {/* Desktop Links */}
+      <ul className="nav-links">
+        <li>
+          <NavLink to="/" end className="nav-link">
+            Home
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/products" className="nav-link">
+            Products
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/about" className="nav-link">
+            About
+          </NavLink>
+        </li>
+        <li>
+          <NavLink to="/contact" className="nav-link">
+            Contact
+          </NavLink>
+        </li>
+      </ul>
+
+      {/* Actions (always visible) */}
+      <div className="nav-actions">
+        <NavLink
+          to="/cart"
+          className="cart-btn"
+          aria-label={`Cart with ${total_item} items`}
+          onClick={closeMenu}
+        >
+          <FiShoppingCart className="cart-icon" />
+          <span className="cart-badge">{total_item}</span>
+        </NavLink>
+
+        {!auth.token ? (
+          <NavLink to="/login" className="login-pill desktop-only">
+            <FiLogIn />
+            <span>Login</span>
+          </NavLink>
+        ) : (
+          <div className="user-pill desktop-only">
+            <span className="user-avatar">
+              <FiUser />
+            </span>
+            <span className="user-name">
+              {auth.user?.name || auth.user?.email?.split("@")[0] || "Account"}
+            </span>
+            <button
+              type="button"
+              className="logout-icon-btn"
+              onClick={handleLogout}
+              title="Logout"
+              aria-label="Logout"
+            >
+              <FiLogOut />
+            </button>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="hamburger-btn"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+        >
+          {menuOpen ? <CgClose /> : <CgMenuRight />}
+        </button>
+      </div>
+
+      {/* Mobile / Tablet Slide-over Drawer */}
+      <div
+        className={`drawer-backdrop ${menuOpen ? "open" : ""}`}
+        onClick={closeMenu}
+        aria-hidden={!menuOpen}
+      />
+      <aside className={`mobile-drawer ${menuOpen ? "open" : ""}`}>
+        <div className="drawer-header">
+          <img
+            src="/images/kv-logo.svg"
+            alt="KV Shops"
+            className="drawer-logo"
+          />
+          <button
+            type="button"
+            className="drawer-close"
+            onClick={closeMenu}
+            aria-label="Close navigation menu"
+          >
+            <CgClose />
+          </button>
+        </div>
+
+        <ul className="drawer-links">
           <li>
-            <NavLink to="/" className="navbar-link home-link" onClick={() => setMenuIcon(false)}>
+            <NavLink to="/" end onClick={closeMenu}>
               Home
             </NavLink>
           </li>
-
           <li>
-            <NavLink to="/about" className="navbar-link home-link" onClick={() => setMenuIcon(false)}>
-              About
-            </NavLink>
-          </li>
-
-          <li>
-            <NavLink to="/Products" className="navbar-link home-link" onClick={() => setMenuIcon(false)}>
+            <NavLink to="/products" onClick={closeMenu}>
               Products
             </NavLink>
           </li>
-
           <li>
-            <NavLink to="/contact" className="navbar-link home-link" onClick={() => setMenuIcon(false)}>
-              contact
+            <NavLink to="/about" onClick={closeMenu}>
+              About
             </NavLink>
           </li>
           <li>
-            <NavLink to="/cart" className="navbar-link cart-trolley--link" onClick={() => setMenuIcon(false)}>
-              <FiShoppingCart className="cart-trolley" onClick={() => setMenuIcon(false)}
-              />
-              <span className="cart-total--item">{total_item}</span>
+            <NavLink to="/contact" onClick={closeMenu}>
+              Contact
             </NavLink>
           </li>
-          {!isLoggedIn && (
-            <>
-              <li>
-                <NavLink to="/login" className="navbar-link home-link" onClick={() => setMenuIcon(false)} >
-                  <RiLoginCircleLine style={{marginRight: '0.7rem', fontSize: '2.4rem', verticalAlign: 'middle'}} />
-                  Login
-                </NavLink>
-              </li>
-            </>
-          )}
-          {isLoggedIn && (
-            <>
-              <li className="user-profile">
-                <span className="user-login--name">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#007bff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="4"/><path d="M16 20v-2a4 4 0 0 0-8 0v2"/></svg>
-                  {user?.name || user?.email || "User"}
-                </span>
-                <button className="user-logout" onClick={handleLogout}>Logout</button>
-              </li>
-            </>
-          )}
+          <li>
+            <NavLink to="/cart" onClick={closeMenu}>
+              My Cart ({total_item})
+            </NavLink>
+          </li>
         </ul>
-        {/* button open now */}
-        <div className=" mobile-navbar-btn ">
-          <CgMenu name="menu-outline" className="mobile-nav-icon"
-            onClick={() => setMenuIcon(true)} />
-          <CgClose name="close-outline" className="mobile-nav-icon close-outline "
-            onClick={() => setMenuIcon(false)}
-          />
 
+        <div className="drawer-footer">
+          {!auth.token ? (
+            <NavLink to="/login" className="drawer-login-btn" onClick={closeMenu}>
+              <FiLogIn />
+              <span>Login / Register</span>
+            </NavLink>
+          ) : (
+            <div className="drawer-user-card">
+              <div className="drawer-user-info">
+                <span className="user-avatar">
+                  <FiUser />
+                </span>
+                <div>
+                  <p className="drawer-user-name">
+                    {auth.user?.name || "Member"}
+                  </p>
+                  <p className="drawer-user-email">
+                    {auth.user?.email || ""}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="drawer-logout-btn"
+                onClick={handleLogout}
+              >
+                <FiLogOut />
+                <span>Logout</span>
+              </button>
+            </div>
+          )}
         </div>
-      </div>
-      <style>{`
-        .navbar-link.home-link[href='/login'] {
-          background: linear-gradient(90deg, ${({ theme }) => theme.colors.btn} 0%, ${({ theme }) => theme.colors.helper} 100%);
-          color: ${({ theme }) => theme.colors.white} !important;
-          border-radius: 2.5rem;
-          padding: 0.7rem 2.4rem 0.7rem 2.1rem;
-          font-weight: 700;
-          font-size: 2rem;
-          letter-spacing: 0.5px;
-          box-shadow: 0 4px 16px ${({ theme }) => theme.colors.btn}33, 0 0 0 0px ${({ theme }) => theme.colors.helper};
-          border: none;
-          position: relative;
-          overflow: hidden;
-          display: inline-block;
-          transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
-          animation: loginPulse 1.5s infinite alternate, loginFadeIn 1.1s cubic-bezier(.68,-0.55,.27,1.55), loginBounce 2.5s infinite;
-        }
-        @keyframes loginBounce {
-          0%, 100% { transform: scale(1); }
-          10% { transform: scale(1.08); }
-          20% { transform: scale(0.98); }
-          30% { transform: scale(1.04); }
-          40% { transform: scale(1); }
-        }
-        .navbar-link.home-link[href='/login']::before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: -75%;
-          width: 60%;
-          height: 100%;
-          background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.47) 50%, transparent 100%);
-          opacity: 0.7;
-          pointer-events: none;
-          border-radius: 2.5rem;
-          animation: shimmer 2.2s infinite;
-        }
-        .navbar-link.home-link[href='/login']::after {
-          content: "";
-          position: absolute;
-          top: -4px;
-          left: -4px;
-          width: calc(100% + 8px);
-          height: calc(100% + 8px);
-          border-radius: 3rem;
-          pointer-events: none;
-          border: 2px solid ${({ theme }) => theme.colors.helper};
-          opacity: 0.5;
-          box-shadow: 0 0 16px 4px ${({ theme }) => theme.colors.helper};
-          animation: glowBorder 2.5s infinite alternate;
-        }
-        @keyframes glowBorder {
-          0% { opacity: 0.2; box-shadow: 0 0 8px 2px ${({ theme }) => theme.colors.helper}; }
-          100% { opacity: 0.5; box-shadow: 0 0 24px 8px ${({ theme }) => theme.colors.helper}; }
-        }
-        .navbar-link.home-link[href='/login']::before {
-          content: "";
-          position: absolute;
-          top: 0;
-          left: -75%;
-          width: 60%;
-          height: 100%;
-          background: linear-gradient(120deg, transparent 0%, #fff7 50%, transparent 100%);
-          opacity: 0.7;
-          pointer-events: none;
-          border-radius: 2.5rem;
-          animation: shimmer 2.2s infinite;
-        }
-        @keyframes shimmer {
-          0% { left: -75%; }
-          60% { left: 120%; }
-          100% { left: 120%; }
-        }
-        @keyframes loginFadeIn {
-          0% { opacity: 0; transform: translateY(-18px) scale(0.95); }
-          60% { opacity: 0.7; transform: translateY(8px) scale(1.03); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .navbar-link.home-link[href='/login']:hover {
-          background: linear-gradient(90deg, ${({ theme }) => theme.colors.helper} 0%, ${({ theme }) => theme.colors.btn} 100%);
-          color: ${({ theme }) => theme.colors.btn} !important;
-          box-shadow: 0 8px 24px ${({ theme }) => theme.colors.helper}44;
-          transform: scale(1.05);
-        }
-        @keyframes loginPulse {
-          0% { box-shadow: 0 4px 16px ${({ theme }) => theme.colors.btn}33; }
-          100% { box-shadow: 0 8px 32px ${({ theme }) => theme.colors.helper}44; }
-        }
-        .user-profile {
-          display: flex;
-          align-items: center;
-          gap: 0.8rem;
-          background: #f8f9fa;
-          border-radius: 2.5rem;
-          padding: 0.3rem 1.2rem 0.3rem 0.8rem;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        }
-        .user-login--name {
-          display: flex;
-          align-items: center;
-          font-size: 1.6rem;
-          font-weight: 600;
-          color: #007bff;
-          gap: 0.6rem;
-          background: transparent;
-          padding: 0.2rem 0.8rem;
-          border-radius: 2rem;
-        }
-        .user-logout {
-          font-size: 1.3rem;
-          padding: 0.4rem 1.2rem;
-          background: #fff;
-          color: #007bff;
-          border: 1px solid #007bff;
-          border-radius: 2rem;
-          cursor: pointer;
-          transition: background 0.2s, color 0.2s, box-shadow 0.2s;
-          margin-left: 0.5rem;
-          box-shadow: 0 1px 4px rgba(0,123,255,0.08);
-        }
-        .user-logout:hover {
-          background: #007bff;
-          color: #fff;
-          box-shadow: 0 2px 8px rgba(0,123,255,0.12);
-        }
-      `}</style>
+      </aside>
     </NavWrapper>
-
   );
 };
-export default Nav;
 
+const NavWrapper = styled.nav`
+  display: flex;
+  align-items: center;
+  gap: 3.2rem;
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.8rem 1.4rem;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 1.48rem;
+    font-weight: 600;
+    color: ${({ theme }) => theme.colors.text};
+    border-radius: 1rem;
+    position: relative;
+    transition: color 0.2s ease, background-color 0.2s ease;
+
+    &:hover {
+      color: ${({ theme }) => theme.colors.navy};
+      background-color: #f1f5f9;
+    }
+
+    &.active {
+      color: ${({ theme }) => theme.colors.primary};
+      background-color: #f0f9ff;
+    }
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .cart-btn {
+    position: relative;
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 1.2rem;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: ${({ theme }) => theme.colors.navy};
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #e0f2fe;
+      border-color: #7dd3fc;
+      color: ${({ theme }) => theme.colors.primary};
+      transform: translateY(-1px);
+    }
+
+    .cart-icon {
+      font-size: 2rem;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -0.6rem;
+      right: -0.6rem;
+      min-width: 2.1rem;
+      height: 2.1rem;
+      padding: 0 0.5rem;
+      border-radius: 999px;
+      background: ${({ theme }) => theme.colors.gradient};
+      color: #fff;
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.35);
+    }
+  }
+
+  .login-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0 2rem;
+    height: 4.4rem;
+    border-radius: 1.2rem;
+    background: ${({ theme }) => theme.colors.gradient};
+    color: #fff;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 1.45rem;
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(14, 165, 233, 0.24);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    svg {
+      font-size: 1.7rem;
+    }
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(14, 165, 233, 0.32);
+    }
+  }
+
+  .user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    height: 4.4rem;
+    padding: 0.4rem 0.6rem 0.4rem 0.6rem;
+    border-radius: 999px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+  }
+
+  .user-avatar {
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    background: ${({ theme }) => theme.colors.gradient};
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .user-name {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: ${({ theme }) => theme.colors.navy};
+    max-width: 12rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-transform: capitalize;
+  }
+
+  .logout-icon-btn {
+    width: 3.2rem;
+    height: 3.2rem;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 1.6rem;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+  }
+
+  .hamburger-btn {
+    display: none;
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 1.2rem;
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: ${({ theme }) => theme.colors.navy};
+    font-size: 2.3rem;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: #f1f5f9;
+    }
+  }
+
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(11, 31, 58, 0.45);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 1090;
+
+    &.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .mobile-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(34rem, 86vw);
+    height: 100vh;
+    height: 100dvh;
+    background: #fff;
+    box-shadow: none;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.28s ease;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+
+    &.open {
+      visibility: visible;
+      pointer-events: auto;
+      box-shadow: -12px 0 40px rgba(11, 31, 58, 0.16);
+      transform: translateX(0);
+    }
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 1.6rem;
+    border-bottom: 1px solid #e2e8f0;
+
+    .drawer-logo {
+      height: 3.8rem;
+      width: auto;
+    }
+
+    .drawer-close {
+      width: 4rem;
+      height: 4rem;
+      border-radius: 1rem;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: ${({ theme }) => theme.colors.navy};
+      font-size: 2.2rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+  }
+
+  .drawer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 2rem 0;
+    flex: 1;
+    overflow-y: auto;
+
+    a {
+      display: flex;
+      align-items: center;
+      padding: 1.3rem 1.6rem;
+      border-radius: 1.2rem;
+      font-family: ${({ theme }) => theme.fonts.heading};
+      font-size: 1.65rem;
+      font-weight: 600;
+      color: ${({ theme }) => theme.colors.heading};
+      transition: background 0.2s ease, color 0.2s ease;
+
+      &:hover {
+        background: #f1f5f9;
+      }
+
+      &.active {
+        background: #f0f9ff;
+        color: ${({ theme }) => theme.colors.primary};
+      }
+    }
+  }
+
+  .drawer-footer {
+    padding-top: 1.6rem;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .drawer-login-btn {
+    width: 100%;
+    height: 4.8rem;
+    border-radius: 1.2rem;
+    background: ${({ theme }) => theme.colors.gradient};
+    color: #fff;
+    font-family: ${({ theme }) => theme.fonts.heading};
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    box-shadow: 0 8px 20px rgba(14, 165, 233, 0.24);
+  }
+
+  .drawer-user-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .drawer-user-info {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+
+    .drawer-user-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: ${({ theme }) => theme.colors.navy};
+      text-transform: capitalize;
+    }
+
+    .drawer-user-email {
+      font-size: 1.25rem;
+      color: ${({ theme }) => theme.colors.muted};
+      word-break: break-all;
+    }
+  }
+
+  .drawer-logout-btn {
+    width: 100%;
+    height: 4.4rem;
+    border-radius: 1.2rem;
+    border: 1.5px solid #fecaca;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 1.45rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 1023px) {
+    gap: 1rem;
+
+    .nav-links,
+    .desktop-only {
+      display: none;
+    }
+
+    .hamburger-btn {
+      display: inline-flex;
+    }
+  }
+`;
+
+export default Nav;
